@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mancala</title>
+  <meta name="description" content="Classic Mancala (Kalah) board game with Grandmaster AI, rule variants, study library, endgame setup, and online P2P play.">
+  <meta name="theme-color" content="#38574a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mancala">
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./ai.js"></script>
+  <script defer src="./classics.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./pvp.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <h1 id="appTitle" data-text="title">Mancala</h1>
+      <span id="modeBadge" class="badge" data-text="modeAi">vs AI</span>
+      <span class="ver" dir="ltr"><span id="version">v001</span> <span class="byline">by TaiOne</span></span>
+    </div>
+    <div class="top-controls">
+      <select id="levelSelect" aria-label="AI Level">
+        <option value="1" data-text="lv1">Lv.1 Beginner</option>
+        <option value="2" data-text="lv2">Lv.2 Casual</option>
+        <option value="3" data-text="lv3">Lv.3 Club</option>
+        <option value="4" data-text="lv4" selected>Lv.4 Expert</option>
+        <option value="5" data-text="lv5">Lv.5 Master</option>
+        <option value="6" data-text="lv6">Lv.6 Grandmaster</option>
+      </select>
+      <select id="language" aria-label="Language"></select>
+      <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" title="Share">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 5l7 7-7 7"/>
+          <path d="M21 12H10a7 7 0 0 0-7 7v1"/>
+        </svg>
+      </button>
+      <button id="helpBtn" type="button" class="icon-btn" aria-label="Help" title="Help">?</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-stage">
+      <div class="status-strip">
+        <div class="score-pill">
+          <span class="side-dot south-dot"></span>
+          <span id="southLabel" data-text="south">South</span>
+          <strong id="southScore">0</strong>
+          <span class="score-sep">:</span>
+          <strong id="northScore">0</strong>
+          <span id="northLabel" data-text="north">North</span>
+          <span class="side-dot north-dot"></span>
+        </div>
+        <div id="turnStatus" class="turn-status" aria-live="polite">South to move</div>
+      </div>
+
+      <div id="exactBanner" class="exact-banner" hidden data-text="exactSolved">Exact endgame solved (seed diff)</div>
+
+      <div id="p2pBanner" class="p2p-banner" hidden>
+        <span id="p2pStatusText"></span>
+        <span id="p2pSpecBadge" class="spec-badge" hidden></span>
+        <button id="p2pResignBtn" type="button" class="mini-btn danger" data-text="resign">Resign</button>
+        <button id="p2pLeaveBtn" type="button" class="mini-btn" data-text="leaveRoom">Leave Room</button>
+      </div>
+
+      <div id="boardWrap" class="board-wrap theme-wood" role="region" aria-label="Mancala Board">
+        <!-- North Store (Left, index 13) -->
+        <button type="button" id="pit-13" class="store north-store" data-pit="13" aria-label="North Store">
+          <span class="pit-tag">N</span>
+          <div class="seed-cloud" id="cloud-13"></div>
+          <span class="pit-count" id="cnt-13">0</span>
+        </button>
+
+        <div class="pits-grid">
+          <!-- North Row: N6(12), N5(11), N4(10), N3(9), N2(8), N1(7) -->
+          <div class="pit-row north-row">
+            <button type="button" id="pit-12" class="pit north-pit" data-pit="12" data-move="5"><span class="pit-tag">N6</span><div class="seed-cloud" id="cloud-12"></div><span class="pit-count" id="cnt-12">4</span><span class="eval-tag" id="eval-12"></span></button>
+            <button type="button" id="pit-11" class="pit north-pit" data-pit="11" data-move="4"><span class="pit-tag">N5</span><div class="seed-cloud" id="cloud-11"></div><span class="pit-count" id="cnt-11">4</span><span class="eval-tag" id="eval-11"></span></button>
+            <button type="button" id="pit-10" class="pit north-pit" data-pit="10" data-move="3"><span class="pit-tag">N4</span><div class="seed-cloud" id="cloud-10"></div><span class="pit-count" id="cnt-10">4</span><span class="eval-tag" id="eval-10"></span></button>
+            <button type="button" id="pit-9"  class="pit north-pit" data-pit="9"  data-move="2"><span class="pit-tag">N3</span><div class="seed-cloud" id="cloud-9"></div><span class="pit-count" id="cnt-9">4</span><span class="eval-tag" id="eval-9"></span></button>
+            <button type="button" id="pit-8"  class="pit north-pit" data-pit="8"  data-move="1"><span class="pit-tag">N2</span><div class="seed-cloud" id="cloud-8"></div><span class="pit-count" id="cnt-8">4</span><span class="eval-tag" id="eval-8"></span></button>
+            <button type="button" id="pit-7"  class="pit north-pit" data-pit="7"  data-move="0"><span class="pit-tag">N1</span><div class="seed-cloud" id="cloud-7"></div><span class="pit-count" id="cnt-7">4</span><span class="eval-tag" id="eval-7"></span></button>
+          </div>
+          <!-- South Row: S1(0), S2(1), S3(2), S4(3), S5(4), S6(5) -->
+          <div class="pit-row south-row">
+            <button type="button" id="pit-0" class="pit south-pit" data-pit="0" data-move="0"><span class="pit-tag">S1</span><div class="seed-cloud" id="cloud-0"></div><span class="pit-count" id="cnt-0">4</span><span class="eval-tag" id="eval-0"></span></button>
+            <button type="button" id="pit-1" class="pit south-pit" data-pit="1" data-move="1"><span class="pit-tag">S2</span><div class="seed-cloud" id="cloud-1"></div><span class="pit-count" id="cnt-1">4</span><span class="eval-tag" id="eval-1"></span></button>
+            <button type="button" id="pit-2" class="pit south-pit" data-pit="2" data-move="2"><span class="pit-tag">S3</span><div class="seed-cloud" id="cloud-2"></div><span class="pit-count" id="cnt-2">4</span><span class="eval-tag" id="eval-2"></span></button>
+            <button type="button" id="pit-3" class="pit south-pit" data-pit="3" data-move="3"><span class="pit-tag">S4</span><div class="seed-cloud" id="cloud-3"></div><span class="pit-count" id="cnt-3">4</span><span class="eval-tag" id="eval-3"></span></button>
+            <button type="button" id="pit-4" class="pit south-pit" data-pit="4" data-move="4"><span class="pit-tag">S5</span><div class="seed-cloud" id="cloud-4"></div><span class="pit-count" id="cnt-4">4</span><span class="eval-tag" id="eval-4"></span></button>
+            <button type="button" id="pit-5" class="pit south-pit" data-pit="5" data-move="5"><span class="pit-tag">S6</span><div class="seed-cloud" id="cloud-5"></div><span class="pit-count" id="cnt-5">4</span><span class="eval-tag" id="eval-5"></span></button>
+          </div>
+        </div>
+
+        <!-- South Store (Right, index 6) -->
+        <button type="button" id="pit-6" class="store south-store" data-pit="6" aria-label="South Store">
+          <span class="pit-tag">S</span>
+          <div class="seed-cloud" id="cloud-6"></div>
+          <span class="pit-count" id="cnt-6">0</span>
+        </button>
+      </div>
+
+      <div id="pieBar" class="pie-bar" hidden>
+        <button type="button" id="pieSwapBtn" class="accent-btn" data-text="pieSwapBtn">Pie Rule: Swap Sides</button>
+        <span id="pieEvalTag" class="pie-eval"></span>
+      </div>
+
+      <div class="board-meta">
+        <button type="button" id="rulePill" class="pill-btn">Kalah (6,4)</button>
+        <div class="meta-right">
+          <button type="button" id="animToggleBtn" class="pill-btn" data-text="animOn">Anim: On</button>
+          <div class="theme-group" role="group" aria-label="Board Theme">
+            <button type="button" class="pill-btn theme-btn active" data-theme="wood" data-text="themeWood">Wood</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="sage" data-text="themeSage">Sage</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="slate" data-text="themeSlate">Slate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Setup Mode Controls -->
+      <div id="setupBar" class="sub-panel" hidden>
+        <p class="sub-hint" data-text="setupHint">Tap pits/stores to add (+1) or subtract (-1) seeds, then start.</p>
+        <div class="btn-row">
+          <button type="button" id="setupDeltaBtn" class="btn" data-text="setupAdd">Tap: +1</button>
+          <button type="button" id="setupResetStdBtn" class="btn" data-text="setupResetStd">Reset Std</button>
+          <button type="button" id="setupClearBtn" class="btn" data-text="setupClear">Clear</button>
+          <button type="button" id="setupTurnBtn" class="btn">S</button>
+          <span class="seed-total"><span data-text="setupTotalSeeds">Total Seeds</span>: <strong id="setupTotalCount">48</strong></span>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="setupStartBtn" class="btn primary" data-text="setupStart">Start Match</button>
+          <button type="button" id="setupShareBtn" class="btn" data-text="setupShare">Share Setup</button>
+        </div>
+      </div>
+
+      <!-- Study Mode Controls -->
+      <div id="studyBar" class="sub-panel" hidden>
+        <div class="study-head">
+          <strong id="studyTitle"></strong>
+          <span id="studyProgress" class="study-prog"></span>
+        </div>
+        <p id="studySummary" class="sub-hint"></p>
+        <div class="btn-row">
+          <button type="button" id="studyFirstBtn" class="btn" data-text="studyFirst">First</button>
+          <button type="button" id="studyPrevBtn" class="btn" data-text="studyPrev">Prev</button>
+          <button type="button" id="studyNextBtn" class="btn" data-text="studyNext">Next</button>
+          <button type="button" id="studyLastBtn" class="btn" data-text="studyLast">Last</button>
+          <button type="button" id="studyAutoBtn" class="btn" data-text="studyPlay">Auto Play</button>
+          <button type="button" id="studyGuessBtn" class="btn" data-text="studyGuess">Guess Mode</button>
+          <button type="button" id="studyTakeoverBtn" class="btn primary" data-text="studyTakeover">Play from Here</button>
+        </div>
+      </div>
+
+      <div id="returnStudyWrap" class="return-study-wrap" hidden>
+        <button type="button" id="returnStudyBtn" class="btn accent-btn" data-text="studyReturn">↩ Return to Study</button>
+      </div>
+    </section>
+
+    <aside class="control-panel">
+      <!-- Move Navigation Group -->
+      <div class="control-group nav-group">
+        <button type="button" id="undoBtn" class="btn">↶ <span data-text="undo">Undo</span></button>
+        <button type="button" id="forwardBtn" class="btn">↷ <span data-text="forward">Forward</span></button>
+        <button type="button" id="swapBtn" class="btn">⇅ <span data-text="swapSides">Swap Sides</span></button>
+      </div>
+
+      <!-- Eval Group -->
+      <div class="control-group eval-group">
+        <button type="button" id="evalBtn" class="btn">◎ <span data-text="eval">Eval</span></button>
+        <select id="evalStrength" aria-label="Eval Depth">
+          <option value="4" data-text="lv4">Lv.4 Expert</option>
+          <option value="5" data-text="lv5">Lv.5 Master</option>
+          <option value="6" data-text="lv6" selected>Lv.6 Grandmaster</option>
+        </select>
+      </div>
+
+      <!-- New Game & Mode Row (explicitly separated) -->
+      <div class="control-group primary-group">
+        <button type="button" id="newGameBtn" class="btn primary">↺ <span data-text="newGame">New Game</span></button>
+        <button type="button" id="modeBtn" class="btn">☰ <span data-text="modeBtn">Mode & Rules</span></button>
+      </div>
+
+      <!-- Utility Row -->
+      <div class="control-group util-group">
+        <button type="button" id="aiMoveBtn" class="btn">▶ <span data-text="aiMove">AI Move</span></button>
+        <button type="button" id="studyBtn" class="btn" data-text="studyBtn">Study</button>
+        <button type="button" id="setupBtn" class="btn" data-text="setupBtn">Setup</button>
+        <button type="button" id="ioBtn" class="btn" data-text="ioBtn">Save / Load</button>
+      </div>
+
+      <!-- Eval Summary Card -->
+      <div id="evalSummary" class="eval-summary" hidden></div>
+
+      <!-- Scrollable Interactive Move Record -->
+      <div class="moves-card">
+        <div class="moves-header">
+          <span data-text="movesTitle">Move Record</span>
+          <span id="moveCountBadge" class="muted">0</span>
+        </div>
+        <div id="moveList" class="move-list" role="list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mode & Rules Dialog -->
+  <dialog id="modeDialog">
+    <div class="dialog-head">
+      <h2 data-text="modeDialogTitle">Mode & Rule Variants</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <section class="dlg-section">
+        <h3 data-text="gameModeLabel">Game Mode</h3>
+        <div class="btn-row wrap">
+          <button type="button" class="btn mode-opt" data-mode="ai" data-text="modeAi">vs AI</button>
+          <button type="button" class="btn mode-opt" data-mode="local" data-text="modeLocal">2P Local</button>
+          <button type="button" class="btn mode-opt" data-mode="study" data-text="modeStudy">Study</button>
+          <button type="button" class="btn mode-opt" data-mode="setup" data-text="modeSetup">Endgame Setup</button>
+        </div>
+      </section>
+
+      <section class="dlg-section">
+        <h3 data-text="rulePresetsLabel">Quick Rule Presets</h3>
+        <div class="btn-row wrap">
+          <button type="button" class="btn preset-btn" data-preset="standard" data-text="presetStandard">Standard (6,4)</button>
+          <button type="button" class="btn preset-btn" data-preset="fast" data-text="presetFast">Fast (6,3)</button>
+          <button type="button" class="btn preset-btn" data-preset="deep" data-text="presetDeep">Deep (6,5)</button>
+          <button type="button" class="btn preset-btn" data-preset="balanced" data-text="presetBalanced">Balanced (6,4 + Pie)</button>
+          <button type="button" class="btn preset-btn" data-preset="avalanche" data-text="presetAvalanche">Avalanche (6,4)</button>
+        </div>
+      </section>
+
+      <section class="dlg-section">
+        <h3 data-text="customRulesLabel">Custom Rules</h3>
+        <div class="form-grid">
+          <label for="optSeeds" data-text="seedsPerPit">Seeds / Pit</label>
+          <select id="optSeeds">
+            <option value="3">3 (36)</option>
+            <option value="4" selected>4 (48)</option>
+            <option value="5">5 (60)</option>
+            <option value="6">6 (72)</option>
+          </select>
+
+          <label for="optSow" data-text="sowMode">Sowing Mode</label>
+          <select id="optSow">
+            <option value="standard" data-text="sowStandard">Standard</option>
+            <option value="avalanche" data-text="sowAvalanche">Avalanche (Relay)</option>
+          </select>
+
+          <label for="optCapture" data-text="captureRule">Empty Capture</label>
+          <select id="optCapture">
+            <option value="opp-nonempty" data-text="captureOpp">If opposite > 0</option>
+            <option value="always" data-text="captureAlways">Always capture</option>
+          </select>
+
+          <label for="optPie" data-text="pieRuleLabel">Pie Rule (Swap)</label>
+          <select id="optPie">
+            <option value="0" data-text="off">Off</option>
+            <option value="1" data-text="on">On</option>
+          </select>
+
+          <label for="optAssist" data-text="assistLabel">2P Computer Assist</label>
+          <select id="optAssist">
+            <option value="off" data-text="assistOff">Off</option>
+            <option value="both" data-text="assistBoth">Both Sides</option>
+            <option value="south" data-text="assistSouth">South Only</option>
+            <option value="north" data-text="assistNorth">North Only</option>
+          </select>
+        </div>
+        <div class="btn-row" style="margin-top:0.65rem">
+          <button type="button" id="applyRulesBtn" class="btn primary" data-text="applyRules">Start with Rules</button>
+        </div>
+      </section>
+
+      <section class="dlg-section">
+        <h3 data-text="onlineTitle">Online P2P Match</h3>
+        <div class="btn-row wrap">
+          <button type="button" id="createRoomBtn" class="btn primary" data-text="createRoom">Create Room</button>
+          <input type="text" id="roomCodeInput" inputmode="numeric" maxlength="6" placeholder="4-digit code">
+          <button type="button" id="joinRoomBtn" class="btn" data-text="joinRoom">Join Room</button>
+        </div>
+        <div id="roomQrWrap" class="qr-box" hidden>
+          <div id="roomQrSvg" class="qr-svg"></div>
+          <code id="roomCodeDisplay" class="room-code"></code>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Study Library Dialog -->
+  <dialog id="studyDialog">
+    <div class="dialog-head">
+      <h2 data-text="studyDialogTitle">Classic Studies & Puzzles</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <input type="search" id="studySearch" class="full-input" placeholder="Search studies...">
+      <div class="btn-row wrap" id="studyCatTabs">
+        <button type="button" class="btn cat-btn active" data-cat="all" data-text="catAll">All</button>
+        <button type="button" class="btn cat-btn" data-cat="opening" data-text="catOpening">Opening</button>
+        <button type="button" class="btn cat-btn" data-cat="tactics" data-text="catTactics">Tactics</button>
+        <button type="button" class="btn cat-btn" data-cat="endgame" data-text="catEndgame">Endgame</button>
+        <button type="button" class="btn cat-btn" data-cat="variant" data-text="catVariant">Variant</button>
+      </div>
+      <div id="studyList" class="study-list"></div>
+    </div>
+  </dialog>
+
+  <!-- Save / Load Dialog -->
+  <dialog id="ioDialog">
+    <div class="dialog-head">
+      <h2 data-text="ioTitle">Save / Load Record & Position</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <label class="field-label" for="ioPosOutput" data-text="ioExportPos">Position Code</label>
+      <input type="text" id="ioPosOutput" class="full-input mono" readonly>
+      <div class="btn-row">
+        <button type="button" id="ioCopyPosBtn" class="btn" data-text="ioCopyPos">Copy Position</button>
+      </div>
+
+      <label class="field-label" for="ioRecOutput" data-text="ioExportRec">Move Record</label>
+      <textarea id="ioRecOutput" class="full-textarea mono" rows="4" readonly></textarea>
+      <div class="btn-row">
+        <button type="button" id="ioCopyRecBtn" class="btn" data-text="ioCopyRec">Copy Record</button>
+        <button type="button" id="ioDownloadBtn" class="btn" data-text="ioDownload">Download .txt</button>
+      </div>
+
+      <hr class="sep">
+      <label class="field-label" for="ioImportInput" data-text="ioImportLabel">Paste Position Code or Move Record to Import</label>
+      <textarea id="ioImportInput" class="full-textarea mono" rows="4" placeholder="Paste K4S00|... or 1. S3* S6 N2 ..."></textarea>
+      <div class="btn-row">
+        <button type="button" id="ioImportBtn" class="btn primary" data-text="ioImportBtn">Import & Restore</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Share Dialog -->
+  <dialog id="shareDialog">
+    <div class="dialog-head">
+      <h2 data-text="shareTitle">Share Game</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div id="shareQrBox" class="qr-box">
+        <div id="shareQrSvg" class="qr-svg"></div>
+      </div>
+      <input type="text" id="shareUrlInput" class="full-input mono" readonly>
+      <div class="btn-row wrap">
+        <button type="button" id="shareCopyLinkBtn" class="btn primary" data-text="shareCopyLink">Copy Link</button>
+        <button type="button" id="shareCopyRecBtn" class="btn" data-text="shareCopyRecord">Copy Record</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Online Assist Request Dialog -->
+  <dialog id="assistReqDialog">
+    <div class="dialog-head">
+      <h2 data-text="assistReqTitle">Computer Assist Request</h2>
+    </div>
+    <div class="dialog-body">
+      <p><span data-text="assistReqBody">Opponent requests changing 2P Computer Assist to:</span> <strong id="assistReqTarget"></strong></p>
+      <div class="btn-row">
+        <button type="button" id="assistAcceptBtn" class="btn primary" data-text="accept">Accept</button>
+        <button type="button" id="assistDeclineBtn" class="btn" data-text="decline">Decline</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Online Assist Waiting Dialog -->
+  <dialog id="assistWaitDialog">
+    <div class="dialog-head">
+      <h2 data-text="assistWaitTitle">Waiting for Opponent</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p data-text="assistWaitBody">Waiting for opponent to approve computer assist change...</p>
+    </div>
+  </dialog>
+
+  <!-- Help Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="helpTitle">Guide & Rules</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body help-body">
+      <div id="helpRulesContent" class="help-rules"></div>
+
+      <h3 data-text="installTitle">Install & Offline</h3>
+      <p data-text="installIos">iOS Safari: tap Share -> Add to Home Screen.</p>
+      <p data-text="installAndroid">Android Chrome: tap Menu -> Install app / Add to Home Screen.</p>
+
+      <!-- web:install -->
+      <button id="update" type="button" class="btn" hidden data-text="checkUpdate">Check & Install Update</button>
+      <p data-text="browserUpdates">Browser visits automatically check for updates when online.</p>
+      <p id="updateStatus" aria-live="polite"></p>
+      <a id="offline" class="btn inline-link" href="./offline.html" download="mancala.html" data-text="downloadOffline">Download Offline HTML</a>
+      <p data-text="downloadHelp">Save a standalone HTML file (Ctrl+S / Cmd+S) that works completely offline.</p>
+      <details id="versions">
+        <summary data-text="pastTitle">Past Versions</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint">Older standalone releases (on demand):</p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" class="btn" data-text="pastAll" hidden>Show all</button>
+      </details>
+      <!-- /web:install -->
+
+      <p class="legal-row"><a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a></p>
+      <p class="other-apps-row"><a id="otherAppsLink" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a></p>
+    </div>
+  </dialog>
+
+  <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
