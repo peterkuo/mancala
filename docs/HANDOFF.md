@@ -23,7 +23,11 @@
 - 驗收：`node --test tools/verify.mjs`、`node tools/audit-mancala.mjs`、`node tools/audit-mutation.mjs`、`node tools/calibrate-levels.mjs --games 60`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 尚未初始化 Git、未提交、未推送、未登記 `webApps`（依使用者指示保留本機預覽待試玩確認後再執行發布）。
+- 儲存庫：`https://github.com/peterkuo/mancala`（公開，MIT）
+- 分支與 Pages 來源：`main` 根目錄（`/`），`https_enforced: true`
+- 正式網址：`https://peterkuo.github.io/mancala/`
+- 首版提交：`b0f956cbe6418e4c381b49d3aed0bd59790b6084`（`v001`，GitHub Pages API 查證 `status: built`）
+- 清單同步狀態：因發布當下 `webApps` 與 `@catalog` 鎖正由其他 11+ 款 App 批次排隊佔用，尚未寫入；待鎖空閒後執行 `node C:\projects\webApp\webapp-kit\tools\catalog.mjs --add mancala "播棋"` 與 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs mancala --sync` 即可補齊。
 
 ## 已測項目與結果、實機待測項目
 - 已測全部通過（詳見 `AUDIT_REPORT.md`）：
@@ -37,4 +41,5 @@
 - 實機待測：iPhone / Android 實機觸控手感與線上雙機 P2P 掃碼實測。
 
 ## 已知限制與下一步
-- 等候使用者於 `http://192.168.1.25:4194` 試玩確認；確認後再依指示執行 `git` 初始化提交、`gh` 推送發布並同步 `webApps` 公開清單。
+- `mancala` `v001` 已正式發布至 `https://peterkuo.github.io/mancala/`。
+- 待補：等 `webApps` / `@catalog` 鎖佇列消化後補登 Local 清單並同步至 `webApps` 公開目錄。
