@@ -1,45 +1,53 @@
 # 專案交接 — Mancala (`mancala`)
 
 ## 目標與使用情境
-- 建立符合 10 項棋類實作憲法的純靜態二人對戰 **播棋（Mancala / Kalah）** Web App（`v001`，MIT 授權）。
+- 符合 10 項棋類實作憲法與 `webapp-kit` 最新規範（`d6540e5`）的純靜態二人對戰 **播棋（Mancala / Kalah）** Web App（`v002`，MIT 授權）。
 - 支援全裝置（桌機 `1280×800` 雙欄、手機 `390×844` 單欄 0px 溢出），預設標準 Kalah (6,4)，並透過一鍵預設與 4 維度選項支援 `(6,3)/(6,4)/(6,5)/(6,6)`、連播 Avalanche、空洞捕獲變體與先手交換 Pie Rule。
 
 ## 使用者已確認的偏好、專案例外及原因
 - 單一純 JS 輕量版（MIT）：Alpha-Beta + PVS + Zobrist TT + 殘局精算在純 JS 已達人類天花板（L6 P95 182ms），無須拆出 WASM 特級大師版。
-- 10 項憲法清單全數實作、零省略（公開資訊棋類不需 Commit-Reveal）。
-- 刻意不納入西非播棋（Oware / Awale），避免盤面與規則差異過大破壞體驗。
+- 10 項憲法清單功能保留；刻意不納入西非播棋（Oware / Awale）。
+- R2 本輪（`v002`）使用者授權全權升級最新 `webapp-kit` 規範（`d6540e5`）、UI 打磨、封存 `v001`、補 CI 並自動 `git` & `gh` 發布（不修改 `webApps` 公開清單，由協調者統一批次同步）。
 
 ## 檔案分工、資料保存、版本與快取機制
-- 核心模組：`engine.js`（純不可變規則與編解碼）、`ai.js`（Zobrist TT + PVS + 殘局精算 + `opponentLevel`）、`classics.js`（8 題經典題庫）、`pvp.js`（WebRTC P2P + 8 人觀戰 + 封包驗證）、`app.js`（UI/動畫/互動）、`locales.js`（18 語系）、`qr.js`（`@paulmillr/qr` MIT）。
-- 本機保存：`localStorage` 鍵 `mancala:state:v1`、`mancala:lang`、`mancala:theme`。
-- 版本：`version.js` = `v001`；`sw.js` 採瀏覽器自動更新／主畫面安裝版手動更新雙軌快取。
+- 核心模組：`engine.js`（純不可變規則與編解碼，本輪未動）、`ai.js`（Zobrist TT + PVS + 殘局精算 + `opponentLevel`，本輪未動）、`classics.js`（8 題經典題庫）、`pvp.js`（WebRTC P2P + 8 人觀戰 + 封包驗證）、`app.js`（UI/動畫/R053 分享/防禦性儲存/全域錯誤逃生/快捷鍵）、`locales.js`（18 語系）、`qr.js`（`@paulmillr/qr` MIT）。
+- 本機保存：`localStorage` 鍵 `mancala:state:v1`（含 `schemaVersion: 1`，損毀 JSON 自動清除安全降級）、`mancala:lang`、`mancala:theme`；全域錯誤逃生出口 `#errorBanner` 提供逐鍵重設設定與重新載入（使用 `history.go(0)`）。
+- 版本與歷史：`version.js` = `v002`；`history/v001.html` 與 `history/index.json` 已封存上一版（`b0f956cbe6418e4c381b49d3aed0bd59790b6084`）；`sw.js` 採瀏覽器自動更新／主畫面安裝版手動更新雙軌快取。
+- CI 自動驗證：`.github/workflows/verify.yml` ＋ `tools/smoke.mjs`（涵蓋 `verify.mjs`、`audit-mancala.mjs`、`audit-mutation.mjs`、Playwright 桌機/手機煙霧測試與 Pages 發布後檢查）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- `node tools/offline.mjs` 產生 `offline.html`，已通過 `tools/verify.mjs` 16/16 驗收（無外部請求、完整內嵌 MIT 授權條款）。
+- `node tools/offline.mjs` 產生 `v002` `offline.html`，已通過 `tools/verify.mjs` 16/16、`fixedHTML(v002)` 與 Headless Edge `file://` 實測（無外部請求、完整內嵌 MIT 授權條款、`file://` 分享連結自動降級至 `https://peterkuo.github.io/mancala/`）。
 - 圖示由 `tools/icons.mjs` 程式生成原創木質播棋盤 PNG（180/192/512）。
 
+## 本輪（`v002`）規範升級、Bug 修復與 UI 打磨
+- **修復 3 處範本殘留 Bug**：`versions.js` 與 `tools/history.mjs` 的 `connect-four-` 下載檔名及 `archive:connect-four:` 前綴改為 `mancala-` / `archive:mancala:`，成功解除封存失敗阻塞。
+- **防禦性前端與微互動契約**：`schemaVersion: 1` 安全降級、全域 `error`/`unhandledrejection` 自救橫條 `#errorBanner`、Toast 統一 1.8s 自動淡出不擠版面、`Esc` / `?` / `Ctrl/⌘+S` 快捷鍵、`prefers-reduced-motion` 同步關閉 JS 播撒延遲。
+- **Design Tokens、無障礙與 Open Graph**：補齊 `--line`、`--tap-min: 44px`、`:focus-visible`（棋洞採暖金白框）、主要互動目標 ≥ 44×44px、修正 `.accent-btn` WCAG AA 對比度（`#9a6312` 配白字 ≥ 5.3:1）、補 `og:type`/`og:title`/`og:description` 與 `author`、補齊 18 語系新鍵與頂部控制列 `aria-label`/`title` 多語更新。
+- **R053 分享按鈕**：保留棋類憲法右上角獨立彎箭頭 `#shareBtn` 開啟 QR 分享彈窗，內增 `#shareNativeBtn`（優先 `navigator.share`，失敗/不支援降級剪貼簿＋隱藏 `textarea` fallback 並彈 1.8s Toast）；並於終局結算列新增高動機 `#resultShareBtn`（低誤觸、不遮擋主操作）。
+- **四層知識庫**：`docs/KNOWLEDGE.md` 已對齊 `webapp-kit/template/docs/KNOWLEDGE.md` 四層黃金結構並精簡 ≤ 150 行。
+
 ## 本機預覽、測試、建置及發布指令
-- 區網預覽（已啟動於背景）：`node tools/preview.mjs 4194 --lan 192.168.1.25` → `http://192.168.1.25:4194`
+- 預覽：`node tools/preview.mjs 4194`
+- 編版／離線檔／封存：`node tools/prepare-preview.mjs`、`node tools/offline.mjs`、`node tools/history.mjs <full-commit-sha>`
 - 驗收：`node --test tools/verify.mjs`、`node tools/audit-mancala.mjs`、`node tools/audit-mutation.mjs`、`node tools/calibrate-levels.mjs --games 60`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/mancala`（公開，MIT）
 - 分支與 Pages 來源：`main` 根目錄（`/`），`https_enforced: true`
 - 正式網址：`https://peterkuo.github.io/mancala/`
-- 首版提交：`b0f956cbe6418e4c381b49d3aed0bd59790b6084`（`v001`，GitHub Pages API 查證 `status: built`）
-- 清單同步狀態：因發布當下 `webApps` 與 `@catalog` 鎖正由其他 11+ 款 App 批次排隊佔用，尚未寫入；待鎖空閒後執行 `node C:\projects\webApp\webapp-kit\tools\catalog.mjs --add mancala "播棋"` 與 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs mancala --sync` 即可補齊。
+- 上一版：`v001`（`b0f956cbe6418e4c381b49d3aed0bd59790b6084`，已封存至 `history/v001.html`）
+- 清單同步狀態：本輪依指示不改動 `webApps`，由協調者統一批次同步至 `webApps` 公開目錄。
 
 ## 已測項目與結果、實機待測項目
-- 已測全部通過（詳見 `AUDIT_REPORT.md`）：
-  - Gate 1 差分（2,500 局 / 108,483 步 / 6 變體）：PASS
-  - Gate 2 不變量與 180° 對稱：PASS
-  - Gate 3 戰術回歸、殘局精算與 `opponentLevel`：PASS
-  - Gate 4 隔離環境 12 題定向突變：12/12 KILLED (100%)
-  - Gate 5 P2P 故障注入（16 題）：PASS
-  - Gate 6 `verify.mjs` 16/16 + 實機 Headless Edge 雙視窗 E2E（`1280×800` & `390×844`、0 錯誤、0px 溢出、QR `180×180px`）：PASS
-  - L1–L6 校準：87.5% / 79.2% / 75.0% / 69.2% / 67.5%，L3–L6 漏殺 0%，L4–L6 確定性 100%，L6 P95 182.0ms：ALL PASS
-- 實機待測：iPhone / Android 實機觸控手感與線上雙機 P2P 掃碼實測。
+- `v002` 全數通過：
+  - `tools/verify.mjs`：**16/16 PASS**（18 語系、`offline.html`、`sw.js`、`history/v001.html` 隔離驗證等）
+  - `tools/audit-mancala.mjs`：**Gates 1, 2, 3, 5 PASS**（2,500 局 / 108,483 步 0 誤差、180° 對稱、殘局精算、16/16 P2P 故障注入）
+  - `tools/audit-mutation.mjs`：**12/12 KILLED (100.0%)**
+  - `fixedHTML(v002)`：**PASS**
+  - 暫存 Headless Edge CDP 煙霧測試（靜態掃描＋桌面 `1280×800`＋手機 `390×844`＋離線單檔 `file://`）：0 錯誤、0px 溢出、8/8 主按鍵 ≥ 44×44px、`schemaVersion: 1` 還原與損毀 JSON 安全降級、R053 分享降級複製＋1.8s Toast 零版面偏移＋QR 可見、`?` 快捷鍵、歷史面板顯示 `mancala-v001.html`、終局 `#resultShareBtn`、全域錯誤逃生條、`file://` 乾淨正式網址分享 **ALL PASS**。
+- L1–L6 校準（`engine.js` / `ai.js` 自 `v001` 未改動，沿用鎖版證據）：87.5% / 79.2% / 75.0% / 69.2% / 67.5%，L3–L6 漏殺 0%，L4–L6 確定性 100%，L6 P95 182.0ms。
+- 實機待測：iPhone / Android 實機觸控手感與原生 `navigator.share` 面板、雙機線上 P2P 掃碼實測。
 
 ## 已知限制與下一步
-- `mancala` `v001` 已正式發布至 `https://peterkuo.github.io/mancala/`。
-- 待補：等 `webApps` / `@catalog` 鎖佇列消化後補登 Local 清單並同步至 `webApps` 公開目錄。
+- 待日後升級：線上 P2P 悔棋目前採直接同步，建議下次雙機 P2P 改版補上雙方同意彈窗（對齊棋類憲法 #7）。
+- 待協調者同步：`webApps` 公開清單版號與簡介同步至 `v002`。

@@ -12,6 +12,8 @@ var count = 0;
   const STORAGE_KEY = 'mancala:state:v1';
   const LANG_KEY = 'mancala:lang';
   const THEME_KEY = 'mancala:theme';
+  const SCHEMA_VERSION = 1;
+  const CANONICAL_URL = 'https://peterkuo.github.io/mancala/';
 
   // Application State
   let lang = 'en';
@@ -78,14 +80,19 @@ var count = 0;
       const r = anchorEl.getBoundingClientRect();
       x = Math.max(12, Math.min(vw - 220, r.left));
       y = r.bottom + 8;
-      if (y > vh - 56) y = Math.max(12, r.top - 44);
+      if (y > vh - 56) y = Math.max(12, r.top - 48);
     }
     toast.style.left = Math.round(x) + 'px';
     toast.style.top = Math.round(y) + 'px';
     clearTimeout(toast._timer);
+    clearTimeout(toast._hideTimer);
+    toast.classList.add('visible');
     toast._timer = setTimeout(() => {
-      try { toast.hidePopover(); } catch { toast.style.display = 'none'; }
-    }, 2200);
+      toast.classList.remove('visible');
+      toast._hideTimer = setTimeout(() => {
+        try { toast.hidePopover(); } catch { toast.style.display = 'none'; }
+      }, 240);
+    }, 1800);
   }
 
   // Language setup
@@ -136,6 +143,12 @@ var count = 0;
     $('roomCodeInput').placeholder = t('roomCodePlaceholder');
     $('studySearch').placeholder = t('studySearchPlaceholder');
     $('ioImportInput').placeholder = t('ioImportPlaceholder');
+    if ($('shareBtn')) { $('shareBtn').setAttribute('aria-label', t('share')); $('shareBtn').title = t('share'); }
+    if ($('helpBtn')) { $('helpBtn').setAttribute('aria-label', t('help')); $('helpBtn').title = t('help'); }
+    if ($('levelSelect')) $('levelSelect').setAttribute('aria-label', t('level'));
+    if ($('language')) $('language').setAttribute('aria-label', t('language'));
+    if ($('evalStrength')) $('evalStrength').setAttribute('aria-label', t('evalStrength'));
+    for (const btn of document.querySelectorAll('.close-dialog')) btn.setAttribute('aria-label', t('close'));
     $('version').textContent = typeof RELEASE !== 'undefined' ? RELEASE : 'v001';
     renderAll();
   }
@@ -153,6 +166,7 @@ var count = 0;
   function saveStateToStorage() {
     if (mode === 'online' || mode === 'spectator' || mode === 'study' || mode === 'setup') return;
     const payload = {
+      schemaVersion: SCHEMA_VERSION,
       mode,
       aiLevel,
       humanSide,
@@ -171,10 +185,17 @@ var count = 0;
     if (!raw) return false;
     try {
       const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') {
+        safeRemoveStorage(STORAGE_KEY);
+        return false;
+      }
+      if (p.schemaVersion !== undefined && (!Number.isInteger(p.schemaVersion) || p.schemaVersion > SCHEMA_VERSION)) {
+        return false;
+      }
       if (p.mode === 'ai' || p.mode === 'local') mode = p.mode;
-      if (p.aiLevel >= 1 && p.aiLevel <= 6) aiLevel = p.aiLevel;
+      if (Number.isInteger(p.aiLevel) && p.aiLevel >= 1 && p.aiLevel <= 6) aiLevel = p.aiLevel;
       if (p.humanSide === E.SOUTH || p.humanSide === E.NORTH) humanSide = p.humanSide;
-      if (p.evalStrength >= 4 && p.evalStrength <= 6) evalStrength = p.evalStrength;
+      if (Number.isInteger(p.evalStrength) && p.evalStrength >= 4 && p.evalStrength <= 6) evalStrength = p.evalStrength;
       if (typeof p.animEnabled === 'boolean') animEnabled = p.animEnabled;
       if (P2P.VALID_ASSIST.includes(p.assistMode)) assistMode = p.assistMode;
       rules = E.normalizeRules(p.rules);
@@ -184,7 +205,10 @@ var count = 0;
         gameState = replayed;
         return true;
       }
-    } catch {}
+      safeRemoveStorage(STORAGE_KEY);
+    } catch {
+      safeRemoveStorage(STORAGE_KEY);
+    }
     return false;
   }
 
@@ -436,6 +460,14 @@ var count = 0;
     $('studyBar').hidden = mode !== 'study';
     $('returnStudyWrap').hidden = !returnStudySnapshot || mode === 'study';
 
+    const showResultBar = mode !== 'setup' && mode !== 'study' && (gameState.finished || Boolean(resignedBy)) && viewPly === null;
+    if ($('resultBar')) {
+      $('resultBar').hidden = !showResultBar;
+      if (showResultBar) {
+        $('resultBarText').textContent = `${statusEl.textContent} (${gameState.pits[E.SOUTH_STORE]} : ${gameState.pits[E.NORTH_STORE]})`;
+      }
+    }
+
     if (mode === 'setup') {
       $('setupDeltaBtn').textContent = setupDelta > 0 ? t('setupAdd') : t('setupSub');
       $('setupTurnBtn').textContent = `${t('setupTurnLabel')}: ${setupTurn === E.SOUTH ? t('south') : t('north')}`;
@@ -522,8 +554,9 @@ var count = 0;
       if (onDone) onDone(nextState);
     };
 
+    const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const trace = nextState.lastMove && nextState.lastMove.trace;
-    if (!animEnabled || !trace || trace.length === 0) {
+    if (!animEnabled || reduceMotion || !trace || trace.length === 0) {
       commit();
       return;
     }
@@ -799,15 +832,31 @@ var count = 0;
     renderAll();
   }
 
-  // Share & QR
+  // Share & QR (R053: native Web Share API with clean-URL clipboard fallback)
+  function getCleanBaseUrl() {
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        return location.origin + location.pathname;
+      }
+      if (mode === 'online' && p2pSession) {
+        return location.origin + location.pathname;
+      }
+    }
+    return CANONICAL_URL;
+  }
+
   function buildShareUrl() {
-    const base = location.origin + location.pathname;
+    const base = getCleanBaseUrl();
     if (mode === 'online' && p2pSession) {
       return `${base}?room=${encodeURIComponent(p2pSession.roomCode)}`;
     }
     const st = getDisplayedState();
     const fen = E.encodePosition(st);
     return `${base}#fen=${encodeURIComponent(fen)}`;
+  }
+
+  function getResultShareUrl() {
+    return getCleanBaseUrl();
   }
 
   function renderQrInto(el, text) {
@@ -829,11 +878,42 @@ var count = 0;
 
   async function copyText(str, anchorEl) {
     try {
-      await navigator.clipboard.writeText(str);
-      showToast(t('copied'), anchorEl);
-    } catch {
-      showToast(t('copyFailed'), anchorEl);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(str);
+        showToast(t('copied'), anchorEl);
+        return true;
+      }
+    } catch { /* fall through to textarea copy */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      if (ok) {
+        showToast(t('copied'), anchorEl);
+        return true;
+      }
+    } catch {}
+    showToast(t('copyFailed'), anchorEl);
+    return false;
+  }
+
+  async function shareViaNativeOrCopy(url, text, anchorEl) {
+    const cleanUrl = url || CANONICAL_URL;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: t('title'), text: text || t('shareSiteText'), url: cleanUrl });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
     }
+    await copyText(cleanUrl, anchorEl);
   }
 
   // Save / Load (#ioDialog)
@@ -1374,11 +1454,62 @@ var count = 0;
       showToast(t('ioImportOk'), $('ioBtn'));
     });
 
-    // Share dialog
+    // Share dialog & R053 high-motivation result share
+    $('shareNativeBtn').addEventListener('click', e => {
+      const shareUrl = mode === 'online' && p2pSession ? buildShareUrl() : getResultShareUrl();
+      const text = (gameState.finished || resignedBy)
+        ? `${t('shareResultText')} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`
+        : t('shareSiteText');
+      shareViaNativeOrCopy(shareUrl, text, e.currentTarget);
+    });
     $('shareCopyLinkBtn').addEventListener('click', e => copyText($('shareUrlInput').value, e.currentTarget));
     $('shareCopyRecBtn').addEventListener('click', e => {
       const st = getDisplayedState();
       copyText(E.exportRecord(st, startState), e.currentTarget);
+    });
+    if ($('resultShareBtn')) {
+      $('resultShareBtn').addEventListener('click', e => {
+        const text = `${t('shareResultText')} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`;
+        shareViaNativeOrCopy(getResultShareUrl(), text, e.currentTarget);
+      });
+    }
+    if ($('resultNewBtn')) {
+      $('resultNewBtn').addEventListener('click', () => startNewGame(null));
+    }
+
+    // Error escape hatch buttons
+    if ($('errorResetBtn')) {
+      $('errorResetBtn').addEventListener('click', () => {
+        safeRemoveStorage(STORAGE_KEY);
+        safeRemoveStorage(LANG_KEY);
+        safeRemoveStorage(THEME_KEY);
+        history.go(0);
+      });
+    }
+    if ($('errorReloadBtn')) {
+      $('errorReloadBtn').addEventListener('click', () => history.go(0));
+    }
+
+    // Unified keyboard shortcuts (? help, Esc close dialog/toast; Ctrl/Cmd+S handled by download.js)
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) || '';
+      const editable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+      if (e.key === 'Escape') {
+        const toast = $('appToast');
+        if (toast) {
+          toast.classList.remove('visible');
+          try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+        }
+        return;
+      }
+      if (e.key === '?' && !editable) {
+        const openDlg = document.querySelector('dialog[open]');
+        if (!openDlg) {
+          e.preventDefault();
+          $('helpDialog').showModal();
+        }
+      }
     });
 
     // Close dialog buttons
@@ -1415,6 +1546,22 @@ var count = 0;
     }
     return false;
   }
+
+  // Global defensive error escape hatch
+  function showGlobalErrorBanner() {
+    const banner = $('errorBanner');
+    if (banner) banner.hidden = false;
+  }
+  window.addEventListener('error', e => {
+    if (e && e.target && e.target !== window && (e.target.tagName === 'IMG' || e.target.tagName === 'LINK')) return;
+    if (e && typeof e.message === 'string' && /ResizeObserver loop/i.test(e.message)) return;
+    showGlobalErrorBanner();
+  });
+  window.addEventListener('unhandledrejection', e => {
+    const msg = e && e.reason ? String(e.reason.message || e.reason) : '';
+    if (/ResizeObserver loop/i.test(msg)) return;
+    showGlobalErrorBanner();
+  });
 
   // Bootstrap
   const otherAppsLink = $('otherAppsLink');

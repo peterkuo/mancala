@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mancala</title>
+  <meta name="author" content="TaiOne">
   <meta name="description" content="Classic Mancala (Kalah) board game with Grandmaster AI, rule variants, study library, endgame setup, and online P2P play.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mancala">
+  <meta property="og:description" content="Classic Mancala (Kalah) board game with Grandmaster AI, rule variants, study library, endgame setup, and online P2P play.">
   <meta name="theme-color" content="#38574a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mancala">
@@ -27,6 +31,13 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span id="errorBannerText" data-text="errorBannerTitle">Something went wrong.</span>
+    <div class="error-actions">
+      <button type="button" id="errorResetBtn" class="mini-btn" data-text="errorResetBtn">Reset Settings</button>
+      <button type="button" id="errorReloadBtn" class="mini-btn primary" data-text="errorReloadBtn">Reload</button>
+    </div>
+  </div>
   <header class="topbar">
     <div class="brand-group">
       <h1 id="appTitle" data-text="title">Mancala</h1>
@@ -117,6 +128,14 @@
       <div id="pieBar" class="pie-bar" hidden>
         <button type="button" id="pieSwapBtn" class="accent-btn" data-text="pieSwapBtn">Pie Rule: Swap Sides</button>
         <span id="pieEvalTag" class="pie-eval"></span>
+      </div>
+
+      <div id="resultBar" class="result-bar" hidden>
+        <strong id="resultBarText" class="result-bar-text"></strong>
+        <div class="result-bar-actions">
+          <button type="button" id="resultShareBtn" class="btn accent-btn" data-text="shareResult">Share Result</button>
+          <button type="button" id="resultNewBtn" class="btn primary">↺ <span data-text="newGame">New Game</span></button>
+        </div>
       </div>
 
       <div class="board-meta">
@@ -361,7 +380,8 @@
       </div>
       <input type="text" id="shareUrlInput" class="full-input mono" readonly>
       <div class="btn-row wrap">
-        <button type="button" id="shareCopyLinkBtn" class="btn primary" data-text="shareCopyLink">Copy Link</button>
+        <button type="button" id="shareNativeBtn" class="btn primary" data-text="shareNative">Share</button>
+        <button type="button" id="shareCopyLinkBtn" class="btn" data-text="shareCopyLink">Copy Link</button>
         <button type="button" id="shareCopyRecBtn" class="btn" data-text="shareCopyRecord">Copy Record</button>
       </div>
     </div>
@@ -400,6 +420,7 @@
     </div>
     <div class="dialog-body help-body">
       <div id="helpRulesContent" class="help-rules"></div>
+      <p class="help-shortcuts" data-text="helpShortcuts">Shortcuts: Esc close dialog · ? help · Ctrl/⌘+S download offline HTML</p>
 
       <h3 data-text="installTitle">Install & Offline</h3>
       <p data-text="installIos">iOS Safari: tap Share -> Add to Home Screen.</p>

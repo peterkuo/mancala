@@ -146,11 +146,19 @@ const baseEn = {
   ioImportOk: 'Imported successfully',
   ioImportErr: 'Invalid position code or move record',
   shareTitle: 'Share Game',
+  shareNative: 'Share',
+  shareResult: 'Share Result',
+  shareResultText: 'Just finished a game of Mancala (Kalah)!',
+  shareSiteText: 'Play classic Mancala (Kalah) with Grandmaster AI, variants, and P2P online!',
   shareCopyLink: 'Copy Link',
   shareCopyRoom: 'Copy Room / Spectate Link',
   shareCopyRecord: 'Copy Record',
   copied: 'Copied!',
   copyFailed: 'Copy failed',
+  errorBannerTitle: 'Something went wrong.',
+  errorResetBtn: 'Reset Settings',
+  errorReloadBtn: 'Reload',
+  helpShortcuts: 'Shortcuts: Esc close dialog · ? help · Ctrl/⌘+S download offline HTML',
   helpTitle: 'Guide & Rules',
   helpRulesHtml: '<b>Goal:</b> Collect more seeds in your store (right for South, left for North) than your opponent.<br><br><b>Sowing:</b> Tap any non-empty pit on your side to sow counter-clockwise, dropping 1 seed into each pit and your own store while skipping the opponent\'s store.<br><br><b>Extra Turn:</b> Landing the last seed in your own store grants another turn (marked <b>*</b>).<br><br><b>Capture:</b> In Standard mode, landing the last seed in an empty pit on your side captures that seed plus all seeds in the opposite pit (when opposite > 0, or always if configured).<br><br><b>Variants:</b> Open <b>Mode & Rules</b> to switch <b>(6,3)/(6,4)/(6,5)/(6,6)</b>, <b>Avalanche (Relay)</b> sowing, <b>Empty Capture</b>, and <b>Pie Rule (Swap)</b>.<br><br><b>Evaluation:</b> Tap <b>Eval</b> for Grandmaster-strength move ratings. When playing vs AI (Lv.1–Lv.5), win % adapts to your opponent\'s level without hiding blunders. In solved endgames, scores switch to exact seed difference (<b>W+8 / D0 / L4</b>).',
   installTitle: 'Install & Offline',
@@ -325,11 +333,19 @@ const overrides = {
     ioImportOk: '已成功匯入並還原盤面',
     ioImportErr: '盤面碼或棋譜格式無效',
     shareTitle: '分享對局',
+    shareNative: '一鍵分享',
+    shareResult: '分享戰果',
+    shareResultText: '剛完成一局播棋（Mancala / Kalah）！',
+    shareSiteText: '免費玩經典播棋（Kalah）：特級大師 AI、多種變體與線上 P2P 對戰！',
     shareCopyLink: '複製連結',
     shareCopyRoom: '複製房間／觀戰連結',
     shareCopyRecord: '複製棋譜',
     copied: '已複製！',
     copyFailed: '複製失敗',
+    errorBannerTitle: '發生未預期的錯誤。',
+    errorResetBtn: '重設設定',
+    errorReloadBtn: '重新載入',
+    helpShortcuts: '快捷鍵：Esc 關閉視窗 · ? 開啟說明 · Ctrl/⌘+S 下載離線單檔',
     helpTitle: '使用說明與規則',
     helpRulesHtml: '<b>勝負目標：</b>在己方大洞（先手在右、後手在左）收集比對手更多的棋子。<br><br><b>逆時針播撒：</b>點擊己方非空小洞，將該洞清空並逆時針依序投入各洞與己方大洞，<b>跳過對手大洞</b>。<br><br><b>再走一次：</b>最後一顆剛好落入<b>己方大洞</b>時，立即獲得額外回合（棋譜標記 <b>*</b>）。<br><br><b>空洞捕獲：</b>標準模式下，最後一顆落入<b>己方空洞</b>且對面敵洞有子（或開啟空洞必收）時，將該顆與對面敵洞全部棋子收入己方大洞。<br><br><b>變體規則：</b>點 <b>模式</b> 可切換 <b>(6,3)/(6,4)/(6,5)/(6,6)</b>、<b>連播 (Avalanche)</b>、<b>空洞捕獲規則</b>與<b>先手交換 (Pie Rule)</b>。<br><br><b>◎ 評估與算透單位：</b>固定以特級大師引擎評估；單人對電腦時會依對手難度（Lv.1–Lv.6）換算預期勝率且不掩蓋明顯失誤。進入完全算透殘局時改以精確子差標示（如 <b>勝+8 / 和0 / 負4</b>）。',
     installTitle: '安裝與離線使用',
@@ -468,7 +484,15 @@ const overrides = {
     ioTitle: '存／读棋谱与盘面码',
     ioImportBtn: '导入还原',
     shareTitle: '分享对局',
+    shareNative: '一键分享',
+    shareResult: '分享战果',
+    shareResultText: '刚完成一局播棋（Mancala / Kalah）！',
+    shareSiteText: '免费玩经典播棋（Kalah）：特级大师 AI、多种变体与联机 P2P 对战！',
     copied: '已复制！',
+    errorBannerTitle: '发生未预期的错误。',
+    errorResetBtn: '重设设置',
+    errorReloadBtn: '重新加载',
+    helpShortcuts: '快捷键：Esc 关闭窗口 · ? 打开说明 · Ctrl/⌘+S 下载离线单文件',
     helpTitle: '使用说明与规则',
     checkUpdate: '检查更新并安装',
     checking: '正在检查更新...',
@@ -514,7 +538,12 @@ const overrides = {
     browserUpdates: 'ブラウザ版はオンライン時に自動で更新を確認します。',
     downloadHelp: 'オフラインで使える単一 HTML ファイルを保存します。',
     fixedVersion: 'このオフライン HTML は固定バージョンであり、自動更新されません。',
-    otherApps: 'TaiOne の他のアプリを見る ↗'
+    otherApps: 'TaiOne の他のアプリを見る ↗',
+    shareNative: '共有', shareResult: '結果を共有', copied: 'コピーしました',
+    shareResultText: 'マンカラ（カラハ）の対局を終えました！',
+    shareSiteText: 'グランドマスターAIと変則ルールで遊べるマンカラ！',
+    errorBannerTitle: 'エラーが発生しました。', errorResetBtn: '設定をリセット', errorReloadBtn: '再読み込み',
+    helpShortcuts: 'ショートカット：Esc 閉じる · ? ヘルプ · Ctrl/⌘+S オフライン保存'
   },
   ko: {
     title: '만칼라',
@@ -539,7 +568,12 @@ const overrides = {
     browserUpdates: '브라우저 방문 시 온라인에서 자동으로 업데이트를 확인합니다.',
     downloadHelp: '오프라인에서 작동하는 독립 HTML 파일을 저장합니다.',
     fixedVersion: '이 독립 HTML 파일은 고정 버전이며 온라인에서도 자동 업데이트되지 않습니다.',
-    otherApps: 'TaiOne의 다른 앱 보기 ↗'
+    otherApps: 'TaiOne의 다른 앱 보기 ↗',
+    shareNative: '공유', shareResult: '결과 공유', copied: '복사됨!',
+    shareResultText: '만칼라(칼라) 대국을 마쳤습니다!',
+    shareSiteText: '그랜드마스터 AI와 다양한 변형 규칙으로 즐기는 만칼라!',
+    errorBannerTitle: '오류가 발생했습니다.', errorResetBtn: '설정 초기화', errorReloadBtn: '새로고침',
+    helpShortcuts: '단축키: Esc 닫기 · ? 도움말 · Ctrl/⌘+S 오프라인 저장'
   },
   es: {
     title: 'Mancala',
@@ -558,7 +592,10 @@ const overrides = {
     browserUpdates: 'Las visitas en navegador buscan actualizaciones automáticamente.',
     downloadHelp: 'Guarda un archivo HTML autónomo que funciona sin conexión.',
     fixedVersion: 'Este archivo HTML independiente es fijo y no se actualiza automáticamente.',
-    otherApps: 'Ver otras apps de TaiOne ↗'
+    otherApps: 'Ver otras apps de TaiOne ↗',
+    shareNative: 'Compartir', shareResult: 'Compartir resultado', copied: '¡Copiado!',
+    errorBannerTitle: 'Algo salió mal.', errorResetBtn: 'Restablecer', errorReloadBtn: 'Recargar',
+    helpShortcuts: 'Atajos: Esc cerrar · ? ayuda · Ctrl/⌘+S guardar HTML sin conexión'
   },
   pt: {
     title: 'Mancala',
@@ -577,7 +614,10 @@ const overrides = {
     browserUpdates: 'Visitas no navegador verificam atualizações automaticamente.',
     downloadHelp: 'Salve um arquivo HTML autônomo para jogar offline.',
     fixedVersion: 'Este arquivo HTML independente é fixo e não atualiza automaticamente.',
-    otherApps: 'Ver outros apps de TaiOne ↗'
+    otherApps: 'Ver outros apps de TaiOne ↗',
+    shareNative: 'Compartilhar', shareResult: 'Compartilhar resultado', copied: 'Copiado!',
+    errorBannerTitle: 'Algo deu errado.', errorResetBtn: 'Redefinir', errorReloadBtn: 'Recarregar',
+    helpShortcuts: 'Atalhos: Esc fechar · ? ajuda · Ctrl/⌘+S salvar HTML offline'
   },
   fr: {
     title: 'Mancala',
@@ -596,7 +636,10 @@ const overrides = {
     browserUpdates: 'Les visites dans le navigateur vérifient automatiquement les mises à jour.',
     downloadHelp: 'Enregistrez un fichier HTML autonome utilisable hors ligne.',
     fixedVersion: 'Ce fichier HTML autonome est figé et ne se met pas à jour automatiquement.',
-    otherApps: 'Voir les autres apps de TaiOne ↗'
+    otherApps: 'Voir les autres apps de TaiOne ↗',
+    shareNative: 'Partager', shareResult: 'Partager le résultat', copied: 'Copié !',
+    errorBannerTitle: 'Une erreur est survenue.', errorResetBtn: 'Réinitialiser', errorReloadBtn: 'Recharger',
+    helpShortcuts: 'Raccourcis : Esc fermer · ? aide · Ctrl/⌘+S enregistrer hors ligne'
   },
   de: {
     title: 'Mancala',
@@ -615,7 +658,10 @@ const overrides = {
     browserUpdates: 'Browser-Besuche prüfen online automatisch auf Updates.',
     downloadHelp: 'Speichere eine eigenständige HTML-Datei für den Offline-Einsatz.',
     fixedVersion: 'Diese eigenständige HTML-Datei ist fest und aktualisiert sich nicht automatisch.',
-    otherApps: 'Weitere Apps von TaiOne ansehen ↗'
+    otherApps: 'Weitere Apps von TaiOne ansehen ↗',
+    shareNative: 'Teilen', shareResult: 'Ergebnis teilen', copied: 'Kopiert!',
+    errorBannerTitle: 'Etwas ist schiefgelaufen.', errorResetBtn: 'Zurücksetzen', errorReloadBtn: 'Neu laden',
+    helpShortcuts: 'Tastenkürzel: Esc schließen · ? Hilfe · Ctrl/⌘+S offline speichern'
   },
   it: {
     title: 'Mancala',
@@ -634,7 +680,10 @@ const overrides = {
     browserUpdates: 'Le visite da browser controllano automaticamente gli aggiornamenti.',
     downloadHelp: 'Salva un file HTML autonomo utilizzabile offline.',
     fixedVersion: 'Questo file HTML autonomo è fisso e non si aggiorna automaticamente.',
-    otherApps: 'Vedi altre app di TaiOne ↗'
+    otherApps: 'Vedi altre app di TaiOne ↗',
+    shareNative: 'Condividi', shareResult: 'Condividi risultato', copied: 'Copiato!',
+    errorBannerTitle: 'Qualcosa è andato storto.', errorResetBtn: 'Ripristina', errorReloadBtn: 'Ricarica',
+    helpShortcuts: 'Scorciatoie: Esc chiudi · ? guida · Ctrl/⌘+S salva offline'
   },
   ru: {
     title: 'Манкала',
@@ -653,7 +702,10 @@ const overrides = {
     browserUpdates: 'В браузере обновления проверяются автоматически при подключении.',
     downloadHelp: 'Сохраните автономный HTML-файл для игры без интернета.',
     fixedVersion: 'Этот автономный HTML-файл зафиксирован и не обновляется автоматически.',
-    otherApps: 'Другие приложения TaiOne ↗'
+    otherApps: 'Другие приложения TaiOne ↗',
+    shareNative: 'Поделиться', shareResult: 'Поделиться итогом', copied: 'Скопировано!',
+    errorBannerTitle: 'Произошла ошибка.', errorResetBtn: 'Сбросить настройки', errorReloadBtn: 'Обновить',
+    helpShortcuts: 'Клавиши: Esc закрыть · ? справка · Ctrl/⌘+S сохранить офлайн'
   },
   tr: {
     title: 'Mangala',
@@ -672,7 +724,10 @@ const overrides = {
     browserUpdates: 'Tarayıcı ziyaretleri çevrimiçiyken güncellemeleri otomatik kontrol eder.',
     downloadHelp: 'Çevrimdışı çalışan tek bir HTML dosyası kaydedin.',
     fixedVersion: 'Bu bağımsız HTML dosyası sabittir ve otomatik güncellenmez.',
-    otherApps: 'TaiOne diğer uygulamaları ↗'
+    otherApps: 'TaiOne diğer uygulamaları ↗',
+    shareNative: 'Paylaş', shareResult: 'Sonucu Paylaş', copied: 'Kopyalandı!',
+    errorBannerTitle: 'Bir hata oluştu.', errorResetBtn: 'Ayarları Sıfırla', errorReloadBtn: 'Yenile',
+    helpShortcuts: 'Kısayollar: Esc kapat · ? yardım · Ctrl/⌘+S çevrimdışı kaydet'
   },
   ar: {
     title: 'منقلة',
@@ -691,7 +746,10 @@ const overrides = {
     browserUpdates: 'زيارات المتصفح تتحقق من التحديثات تلقائياً عند الاتصال.',
     downloadHelp: 'احفظ ملف HTML مستقلاً يعمل بدون إنترنت.',
     fixedVersion: 'ملف HTML المستقل هذا ثابت ولا يتحدث تلقائياً حتى عند الاتصال.',
-    otherApps: 'تطبيقات TaiOne الأخرى ↗'
+    otherApps: 'تطبيقات TaiOne الأخرى ↗',
+    shareNative: 'مشاركة', shareResult: 'مشاركة النتيجة', copied: 'تم النسخ!',
+    errorBannerTitle: 'حدث خطأ ما.', errorResetBtn: 'إعادة ضبط الإعدادات', errorReloadBtn: 'إعادة التحميل',
+    helpShortcuts: 'الاختصارات: Esc إغلاق · ? مساعدة · Ctrl/⌘+S حفظ دون اتصال'
   },
   hi: {
     title: 'मनकाला',
@@ -710,7 +768,10 @@ const overrides = {
     browserUpdates: 'ब्राउज़र विज़िट ऑनलाइन होने पर स्वतः अपडेट जांचता है।',
     downloadHelp: 'ऑफ़लाइन चलने वाली एकल HTML फ़ाइल सहेजें।',
     fixedVersion: 'यह स्वतंत्र HTML फ़ाइल स्थिर है और ऑनलाइन होने पर भी स्वतः अपडेट नहीं होती।',
-    otherApps: 'TaiOne के अन्य ऐप देखें ↗'
+    otherApps: 'TaiOne के अन्य ऐप देखें ↗',
+    shareNative: 'साझा करें', shareResult: 'परिणाम साझा करें', copied: 'कॉपी हो गया!',
+    errorBannerTitle: 'कुछ गलत हो गया।', errorResetBtn: 'सेटिंग रीसेट करें', errorReloadBtn: 'पुनः लोड करें',
+    helpShortcuts: 'शॉर्टकट: Esc बंद करें · ? सहायता · Ctrl/⌘+S ऑफ़लाइन सहेजें'
   },
   bn: {
     title: 'মানকালা',
@@ -729,7 +790,10 @@ const overrides = {
     browserUpdates: 'ব্রাউজার ভিজিট অনলাইনে স্বয়ংক্রিয়ভাবে আপডেট পরীক্ষা করে।',
     downloadHelp: 'অফলাইনে ব্যবহারের জন্য স্বতন্ত্র HTML ফাইল সংরক্ষণ করুন।',
     fixedVersion: 'এই স্বতন্ত্র HTML ফাইলটি স্থির এবং অনলাইনেও স্বয়ংক্রিয়ভাবে আপডেট হয় না।',
-    otherApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗'
+    otherApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗',
+    shareNative: 'শেয়ার', shareResult: 'ফলাফল শেয়ার করুন', copied: 'কপি হয়েছে!',
+    errorBannerTitle: 'কিছু ভুল হয়েছে।', errorResetBtn: 'সেটিংস রিসেট', errorReloadBtn: 'রিলোড',
+    helpShortcuts: 'শর্টকাট: Esc বন্ধ · ? সহায়তা · Ctrl/⌘+S অফলাইনে সংরক্ষণ'
   },
   id: {
     title: 'Mancala',
@@ -748,7 +812,10 @@ const overrides = {
     browserUpdates: 'Kunjungan browser otomatis memeriksa pembaruan saat daring.',
     downloadHelp: 'Simpan file HTML mandiri yang bekerja sepenuhnya luring.',
     fixedVersion: 'File HTML mandiri ini tetap pada versi ini dan tidak otomatis diperbarui.',
-    otherApps: 'Lihat aplikasi TaiOne lainnya ↗'
+    otherApps: 'Lihat aplikasi TaiOne lainnya ↗',
+    shareNative: 'Bagikan', shareResult: 'Bagikan Hasil', copied: 'Disalin!',
+    errorBannerTitle: 'Terjadi kesalahan.', errorResetBtn: 'Reset Pengaturan', errorReloadBtn: 'Muat Ulang',
+    helpShortcuts: 'Pintasan: Esc tutup · ? bantuan · Ctrl/⌘+S simpan luring'
   },
   vi: {
     title: 'Ô ăn quan',
@@ -767,7 +834,10 @@ const overrides = {
     browserUpdates: 'Trình duyệt tự động kiểm tra cập nhật khi trực tuyến.',
     downloadHelp: 'Lưu tệp HTML độc lập hoạt động hoàn toàn ngoại tuyến.',
     fixedVersion: 'Tệp HTML độc lập này cố định ở phiên bản này và không tự động cập nhật.',
-    otherApps: 'Xem ứng dụng khác của TaiOne ↗'
+    otherApps: 'Xem ứng dụng khác của TaiOne ↗',
+    shareNative: 'Chia sẻ', shareResult: 'Chia sẻ kết quả', copied: 'Đã sao chép!',
+    errorBannerTitle: 'Đã xảy ra lỗi.', errorResetBtn: 'Đặt lại cài đặt', errorReloadBtn: 'Tải lại',
+    helpShortcuts: 'Phím tắt: Esc đóng · ? trợ giúp · Ctrl/⌘+S lưu ngoại tuyến'
   },
   th: {
     title: 'หมากหลุม',
@@ -786,7 +856,10 @@ const overrides = {
     browserUpdates: 'การเปิดผ่านเบราว์เซอร์จะตรวจสอบอัปเดตอัตโนมัติเมื่อออนไลน์',
     downloadHelp: 'บันทึกไฟล์ HTML เดี่ยวที่เล่นแบบออฟไลน์ได้สมบูรณ์',
     fixedVersion: 'ไฟล์ HTML ออฟไลน์นี้คงที่ตามรุ่นนี้และไม่อัปเดตอัตโนมัติ',
-    otherApps: 'ดูแอปอื่นของ TaiOne ↗'
+    otherApps: 'ดูแอปอื่นของ TaiOne ↗',
+    shareNative: 'แชร์', shareResult: 'แชร์ผลลัพธ์', copied: 'คัดลอกแล้ว!',
+    errorBannerTitle: 'เกิดข้อผิดพลาด', errorResetBtn: 'รีเซ็ตการตั้งค่า', errorReloadBtn: 'โหลดใหม่',
+    helpShortcuts: 'ปุ่มลัด: Esc ปิด · ? วิธีใช้ · Ctrl/⌘+S บันทึกออฟไลน์'
   }
 };
 
