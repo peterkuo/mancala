@@ -24,7 +24,9 @@ var count = 0;
   let evalStrength = 6;
   let animEnabled = true;
   let boardTheme = 'wood';
+  let boardFlipped = false;
   let assistMode = 'off'; // 'off' | 'both' | 'south' | 'north'
+  let newGameConfirmTimer = null;
 
   let rules = E.normalizeRules(E.DEFAULT_RULES);
   let startState = null; // non-null if custom endgame or study start
@@ -317,25 +319,83 @@ var count = 0;
     }
   }
 
+  function clearMovePreview() {
+    for (let i = 0; i < 14; i++) {
+      const el = $('pit-' + i);
+      if (el) el.classList.remove('preview-land', 'preview-extra', 'preview-capture');
+    }
+  }
+
+  function showMovePreview(pitIdx) {
+    clearMovePreview();
+    if (isAnimating || mode === 'setup') return;
+    if (pitIdx === 6 || pitIdx === 13) return;
+    const st = getDisplayedState();
+    if (!isHumanTurn(st)) return;
+    const isSouthPit = pitIdx < 6;
+    if ((st.turn === E.SOUTH && !isSouthPit) || (st.turn === E.NORTH && isSouthPit)) return;
+    if (st.pits[pitIdx] <= 0) return;
+    const moveOffset = isSouthPit ? pitIdx : pitIdx - 7;
+    const preview = E.applyMove(st, moveOffset, { recordTrace: false });
+    if (!preview || !preview.lastMove) return;
+    const lm = preview.lastMove;
+    const endEl = $('pit-' + lm.endPit);
+    if (lm.extraTurn && endEl) {
+      endEl.classList.add('preview-extra');
+    } else if (endEl) {
+      endEl.classList.add('preview-land');
+    }
+    if (lm.captured > 0 && lm.endPit !== 6 && lm.endPit !== 13) {
+      const oppEl = $('pit-' + (12 - lm.endPit));
+      const storeEl = $('pit-' + (st.turn === E.SOUTH ? E.SOUTH_STORE : E.NORTH_STORE));
+      if (oppEl) oppEl.classList.add('preview-capture');
+      if (storeEl) storeEl.classList.add('preview-capture');
+    }
+  }
+
+  function clearNewGameConfirm() {
+    if (newGameConfirmTimer) {
+      clearTimeout(newGameConfirmTimer);
+      newGameConfirmTimer = null;
+    }
+    const btn = $('newGameBtn');
+    if (btn) {
+      btn.classList.remove('confirm-danger');
+      const sp = btn.querySelector('[data-text]');
+      if (sp) sp.textContent = t('newGame');
+    }
+  }
+
   function renderBoard(overridePits, animHitPit, captureFlashPits) {
     const st = getDisplayedState();
     const pits = overridePits || st.pits;
     const wrap = $('boardWrap');
-    wrap.className = 'board-wrap theme-' + boardTheme + (mode === 'setup' ? ' setup-mode' : '');
+    const isFlipped = mode === 'local' && boardFlipped;
+    wrap.className = 'board-wrap theme-' + boardTheme + (mode === 'setup' ? ' setup-mode' : '') + (isFlipped ? ' flipped' : '');
 
     const canClick = !overridePits && isHumanTurn(st);
     const evalMap = new Map();
     let bestScore = -Infinity;
     let anyExact = false;
+    let topExactDiff = null;
     if (!overridePits && latestEval && latestEval.length > 0) {
       for (const item of latestEval) {
         evalMap.set(item.move, item);
         if (item.score > bestScore) bestScore = item.score;
-        if (item.exact) anyExact = true;
+        if (item.exact) {
+          anyExact = true;
+          if (item.best || topExactDiff === null) topExactDiff = item.seedDiff;
+        }
       }
     }
 
-    $('exactBanner').hidden = !anyExact;
+    const exactBanner = $('exactBanner');
+    exactBanner.hidden = !anyExact;
+    if (anyExact) {
+      if (topExactDiff > 0) exactBanner.textContent = t('exactSolvedLead').replace('{n}', String(topExactDiff));
+      else if (topExactDiff < 0) exactBanner.textContent = t('exactSolvedBehind').replace('{n}', String(Math.abs(topExactDiff)));
+      else exactBanner.textContent = t('exactSolvedDraw');
+    }
 
     for (let i = 0; i < 14; i++) {
       const btn = $('pit-' + i);
@@ -344,7 +404,7 @@ var count = 0;
       cnt.textContent = String(pits[i]);
       renderSeedCloud(i, pits[i]);
 
-      btn.classList.remove('playable', 'last-move', 'anim-hit', 'capture-flash', 'eval-best');
+      btn.classList.remove('playable', 'last-move', 'anim-hit', 'capture-flash', 'eval-best', 'preview-land', 'preview-extra', 'preview-capture');
 
       if (animHitPit === i) btn.classList.add('anim-hit');
       if (captureFlashPits && captureFlashPits.includes(i)) btn.classList.add('capture-flash');
@@ -407,6 +467,13 @@ var count = 0;
     $('levelSelect').value = String(aiLevel);
     $('levelSelect').disabled = mode === 'online' || mode === 'spectator';
     $('evalStrength').value = String(evalStrength);
+    $('evalStrength').hidden = !evalEnabled;
+    const evalGroup = $('evalStrength').closest('.eval-group');
+    if (evalGroup) evalGroup.classList.toggle('eval-off', !evalEnabled);
+
+    if (mode !== 'local') boardFlipped = false;
+    const swapSpan = $('swapBtn').querySelector('[data-text]');
+    if (swapSpan) swapSpan.textContent = mode === 'local' ? t('flipBoard') : t('swapSides');
 
     // Side labels
     if (mode === 'ai') {
@@ -609,6 +676,8 @@ var count = 0;
 
   function executePlayerMove(move) {
     if (isAnimating) return;
+    clearNewGameConfirm();
+    clearMovePreview();
 
     // Study guess mode check
     if (mode === 'study' && studyItem && studyGuessMode) {
@@ -722,6 +791,8 @@ var count = 0;
   }
 
   function startNewGame(customStart) {
+    clearNewGameConfirm();
+    clearMovePreview();
     clearTimeout(aiTimer);
     stopStudyAuto();
     resignedBy = null;
@@ -856,7 +927,7 @@ var count = 0;
   }
 
   function getResultShareUrl() {
-    return getCleanBaseUrl();
+    return buildShareUrl();
   }
 
   function renderQrInto(el, text) {
@@ -1143,10 +1214,16 @@ var count = 0;
 
   // Bind Events
   function bindEvents() {
-    // Pits & Stores clicks
+    // Pits & Stores clicks + hover/focus landing preview
     for (let i = 0; i < 14; i++) {
       const el = $('pit-' + i);
       if (!el) continue;
+      if (i !== 6 && i !== 13) {
+        el.addEventListener('pointerenter', () => showMovePreview(i));
+        el.addEventListener('pointerleave', clearMovePreview);
+        el.addEventListener('focus', () => showMovePreview(i));
+        el.addEventListener('blur', clearMovePreview);
+      }
       el.addEventListener('click', () => {
         if (mode === 'setup') {
           setupPits[i] = Math.max(0, Math.min(99, setupPits[i] + setupDelta));
@@ -1199,7 +1276,9 @@ var count = 0;
         renderAll();
         scheduleAiIfNeeded();
       } else if (mode === 'local') {
-        showToast(t('swapSides'), $('swapBtn'));
+        boardFlipped = !boardFlipped;
+        renderAll();
+        showToast(boardFlipped ? t('boardFlippedNorth') : t('boardFlippedSouth'), $('swapBtn'));
       }
     });
 
@@ -1214,7 +1293,19 @@ var count = 0;
       renderAll();
     });
 
-    $('newGameBtn').addEventListener('click', () => startNewGame(null));
+    $('newGameBtn').addEventListener('click', () => {
+      const needsConfirm = mode !== 'setup' && mode !== 'study' && gameState.ply >= 4 && !gameState.finished && !resignedBy;
+      if (needsConfirm && !newGameConfirmTimer) {
+        const btn = $('newGameBtn');
+        btn.classList.add('confirm-danger');
+        const sp = btn.querySelector('[data-text]');
+        if (sp) sp.textContent = t('confirmNewGame');
+        showToast(t('confirmNewGameToast'), btn);
+        newGameConfirmTimer = setTimeout(clearNewGameConfirm, 4000);
+        return;
+      }
+      startNewGame(null);
+    });
 
     $('aiMoveBtn').addEventListener('click', () => {
       const st = getDisplayedState();
@@ -1456,9 +1547,10 @@ var count = 0;
 
     // Share dialog & R053 high-motivation result share
     $('shareNativeBtn').addEventListener('click', e => {
-      const shareUrl = mode === 'online' && p2pSession ? buildShareUrl() : getResultShareUrl();
+      const shareUrl = $('shareUrlInput').value || buildShareUrl();
+      const ruleTag = ruleSummaryLabel(gameState.rules);
       const text = (gameState.finished || resignedBy)
-        ? `${t('shareResultText')} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`
+        ? `${t('shareResultText')} ${ruleTag} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`
         : t('shareSiteText');
       shareViaNativeOrCopy(shareUrl, text, e.currentTarget);
     });
@@ -1469,7 +1561,8 @@ var count = 0;
     });
     if ($('resultShareBtn')) {
       $('resultShareBtn').addEventListener('click', e => {
-        const text = `${t('shareResultText')} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`;
+        const ruleTag = ruleSummaryLabel(gameState.rules);
+        const text = `${t('shareResultText')} ${ruleTag} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`;
         shareViaNativeOrCopy(getResultShareUrl(), text, e.currentTarget);
       });
     }
@@ -1508,6 +1601,37 @@ var count = 0;
         if (!openDlg) {
           e.preventDefault();
           $('helpDialog').showModal();
+        }
+        return;
+      }
+      if (!editable && !document.querySelector('dialog[open]')) {
+        if (e.key >= '1' && e.key <= '6') {
+          const st = getDisplayedState();
+          if (isHumanTurn(st)) {
+            const moveOffset = Number(e.key) - 1;
+            if (E.isLegalMove(st, moveOffset)) {
+              e.preventDefault();
+              executePlayerMove(moveOffset);
+            }
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (mode === 'study') {
+            e.preventDefault();
+            stopStudyAuto();
+            stepStudy(-1);
+          } else if (!$('undoBtn').disabled) {
+            e.preventDefault();
+            doUndo();
+          }
+        } else if (e.key === 'ArrowRight') {
+          if (mode === 'study') {
+            e.preventDefault();
+            stopStudyAuto();
+            stepStudy(1);
+          } else if (!$('forwardBtn').disabled) {
+            e.preventDefault();
+            doForward();
+          }
         }
       }
     });

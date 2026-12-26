@@ -195,6 +195,16 @@ select {
   border-color: var(--accent);
 }
 
+.btn.confirm-danger {
+  background: #f9ecea;
+  color: #7c1f1f;
+  border-color: var(--danger);
+}
+
+.btn.confirm-danger:hover:not(:disabled) {
+  background: #f3d8d4;
+}
+
 .accent-btn {
   min-height: var(--tap-min);
   background: var(--gold);
@@ -321,6 +331,13 @@ select {
   font-weight: 700;
   font-size: 0.95rem;
   color: var(--accent);
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .exact-banner {
@@ -461,6 +478,27 @@ select {
 .pit.capture-flash, .store.capture-flash {
   border-color: #ff9c7a;
   box-shadow: 0 0 16px rgba(255, 140, 100, 0.9);
+}
+
+.board-wrap.flipped .south-store { order: -1; }
+.board-wrap.flipped .north-store { order: 2; }
+.board-wrap.flipped .pits-grid { flex-direction: column-reverse; }
+.board-wrap.flipped .pit-row { direction: rtl; }
+.board-wrap.flipped .pit { direction: ltr; }
+
+.pit.preview-land {
+  border-color: #f6dc8b;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.24), 0 0 0 3px rgba(246, 220, 139, 0.72);
+}
+
+.store.preview-extra {
+  border-color: #ffe28a;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(255, 226, 138, 0.9), 0 0 14px rgba(255, 214, 102, 0.65);
+}
+
+.pit.preview-capture, .store.preview-capture {
+  border-color: #ffab8a;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.24), 0 0 0 3px rgba(255, 156, 122, 0.85);
 }
 
 .pit.eval-best {
@@ -659,6 +697,7 @@ select {
 
 .nav-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .eval-group { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.eval-group.eval-off { grid-template-columns: minmax(0, 1fr); }
 .primary-group { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .util-group { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -803,9 +842,20 @@ dialog::backdrop {
   align-items: center;
 }
 
-.form-grid label {
+.form-grid label, .settings-label {
   font-size: 0.88rem;
   font-weight: 600;
+}
+
+.settings-section {
+  margin-bottom: 14px;
+}
+
+.settings-section .theme-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .full-input, .full-textarea {
@@ -958,24 +1008,28 @@ dialog::backdrop {
   }
 
   .topbar {
-    gap: 6px;
+    gap: 6px 8px;
   }
 
   .top-controls {
-    width: 100%;
-    justify-content: space-between;
+    width: auto;
+    margin-left: auto;
+    justify-content: flex-end;
   }
 
   #levelSelect {
     flex: 1 1 0;
-    min-width: 0;
-    max-width: none;
+    min-width: 112px;
+    max-width: 150px;
   }
 
-  #language {
-    min-width: 0;
-    max-width: 118px;
-    flex: 0 1 112px;
+  .status-strip {
+    padding: 7px 10px;
+  }
+
+  .status-right {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .result-bar {
@@ -1009,11 +1063,12 @@ dialog::backdrop {
     border-radius: 22px;
   }
 
-  .pit-count { font-size: 0.95rem; padding: 0 5px; }
-  .store .pit-count { font-size: 1.1rem; }
-  .pit-tag { font-size: 0.58rem; top: 2px; }
+  .pit-count { font-size: 0.98rem; padding: 0 6px; background: rgba(0, 0, 0, 0.44); }
+  .store .pit-count { font-size: 1.12rem; }
+  .pit-tag { font-size: 0.56rem; top: 2px; opacity: 0.85; }
   .eval-tag { font-size: 0.56rem; bottom: 1px; padding: 0 3px; }
-  .seed-gem { width: 6px; height: 6px; }
+  .seed-cloud { opacity: 0.72; }
+  .seed-gem { width: 5px; height: 5px; }
 
   .util-group {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1038,7 +1093,7 @@ dialog::backdrop {
     <div class="brand-group">
       <h1 id="appTitle" data-text="title">Mancala</h1>
       <span id="modeBadge" class="badge" data-text="modeAi">vs AI</span>
-      <span class="ver" dir="ltr"><span id="version">v001</span> <span class="byline">by TaiOne</span></span>
+      <span class="ver" dir="ltr"><span id="version">v003</span> <span class="byline">by TaiOne</span></span>
     </div>
     <div class="top-controls">
       <select id="levelSelect" aria-label="AI Level">
@@ -1049,7 +1104,6 @@ dialog::backdrop {
         <option value="5" data-text="lv5">Lv.5 Master</option>
         <option value="6" data-text="lv6">Lv.6 Grandmaster</option>
       </select>
-      <select id="language" aria-label="Language"></select>
       <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" title="Share">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 5l7 7-7 7"/>
@@ -1072,7 +1126,10 @@ dialog::backdrop {
           <span id="northLabel" data-text="north">North</span>
           <span class="side-dot north-dot"></span>
         </div>
-        <div id="turnStatus" class="turn-status" aria-live="polite">South to move</div>
+        <div class="status-right">
+          <div id="turnStatus" class="turn-status" aria-live="polite">South to move</div>
+          <button type="button" id="rulePill" class="pill-btn">Kalah (6,4)</button>
+        </div>
       </div>
 
       <div id="exactBanner" class="exact-banner" hidden data-text="exactSolved">Exact endgame solved (seed diff)</div>
@@ -1134,18 +1191,6 @@ dialog::backdrop {
         </div>
       </div>
 
-      <div class="board-meta">
-        <button type="button" id="rulePill" class="pill-btn">Kalah (6,4)</button>
-        <div class="meta-right">
-          <button type="button" id="animToggleBtn" class="pill-btn" data-text="animOn">Anim: On</button>
-          <div class="theme-group" role="group" aria-label="Board Theme">
-            <button type="button" class="pill-btn theme-btn active" data-theme="wood" data-text="themeWood">Wood</button>
-            <button type="button" class="pill-btn theme-btn" data-theme="sage" data-text="themeSage">Sage</button>
-            <button type="button" class="pill-btn theme-btn" data-theme="slate" data-text="themeSlate">Slate</button>
-          </div>
-        </div>
-      </div>
-
       <!-- Setup Mode Controls -->
       <div id="setupBar" class="sub-panel" hidden>
         <p class="sub-hint" data-text="setupHint">Tap pits/stores to add (+1) or subtract (-1) seeds, then start.</p>
@@ -1194,9 +1239,9 @@ dialog::backdrop {
       </div>
 
       <!-- Eval Group -->
-      <div class="control-group eval-group">
+      <div class="control-group eval-group eval-off">
         <button type="button" id="evalBtn" class="btn">◎ <span data-text="eval">Eval</span></button>
-        <select id="evalStrength" aria-label="Eval Depth">
+        <select id="evalStrength" aria-label="Eval Depth" hidden>
           <option value="4" data-text="lv4">Lv.4 Expert</option>
           <option value="5" data-text="lv5">Lv.5 Master</option>
           <option value="6" data-text="lv6" selected>Lv.6 Grandmaster</option>
@@ -1205,7 +1250,7 @@ dialog::backdrop {
 
       <!-- New Game & Mode Row (explicitly separated) -->
       <div class="control-group primary-group">
-        <button type="button" id="newGameBtn" class="btn primary">↺ <span data-text="newGame">New Game</span></button>
+        <button type="button" id="newGameBtn" class="btn">↺ <span data-text="newGame">New Game</span></button>
         <button type="button" id="modeBtn" class="btn">☰ <span data-text="modeBtn">Mode & Rules</span></button>
       </div>
 
@@ -1296,6 +1341,7 @@ dialog::backdrop {
             <option value="north" data-text="assistNorth">North Only</option>
           </select>
         </div>
+        <p class="sub-hint" style="margin-top:0.45rem" data-text="customRulesHint">Avalanche keeps sowing when landing in a non-empty pit. Pie Rule lets North swap sides after South's first turn.</p>
         <div class="btn-row" style="margin-top:0.65rem">
           <button type="button" id="applyRulesBtn" class="btn primary" data-text="applyRules">Start with Rules</button>
         </div>
@@ -1415,8 +1461,28 @@ dialog::backdrop {
       <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
     </div>
     <div class="dialog-body help-body">
+      <section class="dlg-section settings-section">
+        <h3 data-text="settingsTitle">Settings & Appearance</h3>
+        <div class="form-grid">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" aria-label="Language"></select>
+
+          <span class="settings-label" data-text="boardTheme">Board Theme</span>
+          <div class="theme-group" role="group" aria-label="Board Theme">
+            <button type="button" class="pill-btn theme-btn active" data-theme="wood" data-text="themeWood">Wood</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="sage" data-text="themeSage">Sage</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="slate" data-text="themeSlate">Slate</button>
+          </div>
+
+          <span class="settings-label" data-text="sowAnim">Sowing Animation</span>
+          <div>
+            <button type="button" id="animToggleBtn" class="pill-btn" data-text="animOn">Anim: On</button>
+          </div>
+        </div>
+      </section>
+
       <div id="helpRulesContent" class="help-rules"></div>
-      <p class="help-shortcuts" data-text="helpShortcuts">Shortcuts: Esc close dialog · ? help · Ctrl/⌘+S download offline HTML</p>
+      <p class="help-shortcuts" data-text="helpShortcuts">Shortcuts: 1–6 sow · ←/→ undo/forward · Esc close · ? help · Ctrl/⌘+S offline HTML</p>
 
       <h3 data-text="installTitle">Install & Offline</h3>
       <p data-text="installIos">iOS Safari: tap Share -> Add to Home Screen.</p>
@@ -1451,7 +1517,7 @@ SOFTWARE.</pre></details></p>
 
   <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1481,9 +1547,14 @@ const baseEn = {
   undo: 'Undo',
   forward: 'Forward',
   swapSides: 'Swap Sides',
+  flipBoard: 'Flip Board',
+  boardFlippedSouth: 'Bottom side: South',
+  boardFlippedNorth: 'Bottom side: North',
   eval: 'Eval',
   evalStrength: 'Eval Depth',
   newGame: 'New Game',
+  confirmNewGame: 'Tap again to restart',
+  confirmNewGameToast: 'Tap New Game again within 4s to restart',
   modeBtn: 'Mode & Rules',
   aiMove: 'AI Move',
   ioBtn: 'Save / Load',
@@ -1504,7 +1575,10 @@ const baseEn = {
   drawGame: 'Draw!',
   resignedSouth: 'South resigned — North wins!',
   resignedNorth: 'North resigned — South wins!',
-  exactSolved: 'Exact endgame solved (seed diff)',
+  exactSolved: 'Endgame solved',
+  exactSolvedLead: 'Endgame solved: ahead by {n} seeds',
+  exactSolvedBehind: 'Endgame solved: behind by {n} seeds',
+  exactSolvedDraw: 'Endgame solved: exact draw (0)',
   exactWin: 'W+',
   exactDraw: 'D0',
   exactLoss: 'L',
@@ -1525,6 +1599,7 @@ const baseEn = {
   presetBalanced: 'Balanced (6,4 + Pie)',
   presetAvalanche: 'Avalanche (6,4)',
   customRulesLabel: 'Custom Rules',
+  customRulesHint: 'Avalanche keeps sowing when landing in a non-empty pit. Pie Rule lets North swap sides after South\'s first turn.',
   seedsPerPit: 'Seeds / Pit',
   sowMode: 'Sowing Mode',
   sowStandard: 'Standard',
@@ -1614,8 +1689,11 @@ const baseEn = {
   errorBannerTitle: 'Something went wrong.',
   errorResetBtn: 'Reset Settings',
   errorReloadBtn: 'Reload',
-  helpShortcuts: 'Shortcuts: Esc close dialog · ? help · Ctrl/⌘+S download offline HTML',
-  helpTitle: 'Guide & Rules',
+  helpShortcuts: 'Shortcuts: 1–6 sow · ←/→ undo/forward · Esc close · ? help · Ctrl/⌘+S offline HTML',
+  helpTitle: 'Settings & Guide',
+  settingsTitle: 'Settings & Appearance',
+  boardTheme: 'Board Theme',
+  sowAnim: 'Sowing Animation',
   helpRulesHtml: '<b>Goal:</b> Collect more seeds in your store (right for South, left for North) than your opponent.<br><br><b>Sowing:</b> Tap any non-empty pit on your side to sow counter-clockwise, dropping 1 seed into each pit and your own store while skipping the opponent\'s store.<br><br><b>Extra Turn:</b> Landing the last seed in your own store grants another turn (marked <b>*</b>).<br><br><b>Capture:</b> In Standard mode, landing the last seed in an empty pit on your side captures that seed plus all seeds in the opposite pit (when opposite > 0, or always if configured).<br><br><b>Variants:</b> Open <b>Mode & Rules</b> to switch <b>(6,3)/(6,4)/(6,5)/(6,6)</b>, <b>Avalanche (Relay)</b> sowing, <b>Empty Capture</b>, and <b>Pie Rule (Swap)</b>.<br><br><b>Evaluation:</b> Tap <b>Eval</b> for Grandmaster-strength move ratings. When playing vs AI (Lv.1–Lv.5), win % adapts to your opponent\'s level without hiding blunders. In solved endgames, scores switch to exact seed difference (<b>W+8 / D0 / L4</b>).',
   installTitle: 'Install & Offline',
   installIos: 'iOS Safari: tap Share -> Add to Home Screen.',
@@ -1668,9 +1746,14 @@ const overrides = {
     undo: '悔棋',
     forward: '前進',
     swapSides: '換手',
+    flipBoard: '翻轉視角',
+    boardFlippedSouth: '目前下方：先手 (S)',
+    boardFlippedNorth: '目前下方：後手 (N)',
     eval: '評估',
     evalStrength: '評估強度',
     newGame: '新一局',
+    confirmNewGame: '再按一次重開',
+    confirmNewGameToast: '4 秒內再點一次「新一局」即可重新開始',
     modeBtn: '模式',
     aiMove: '讓電腦走',
     ioBtn: '存/讀',
@@ -1691,7 +1774,10 @@ const overrides = {
     drawGame: '和局！',
     resignedSouth: '先手認輸 — 後手勝！',
     resignedNorth: '後手認輸 — 先手勝！',
-    exactSolved: '已算透終局子差',
+    exactSolved: '已算清終局勝負',
+    exactSolvedLead: '已算清終局：最佳走法領先 {n} 子',
+    exactSolvedBehind: '已算清終局：最佳走法落後 {n} 子',
+    exactSolvedDraw: '已算清終局：最佳走法和局 (0)',
     exactWin: '勝+',
     exactDraw: '和0',
     exactLoss: '負',
@@ -1712,6 +1798,7 @@ const overrides = {
     presetBalanced: '競技平衡 (6,4+交換)',
     presetAvalanche: '連播 Avalanche (6,4)',
     customRulesLabel: '細項規則選項',
+    customRulesHint: '連播 (Avalanche)：最後一顆落入非空小洞會繼續播撒；先手交換 (Pie Rule)：先手第一回合結束後，後手可選擇直接接手先手盤面。',
     seedsPerPit: '每洞子數',
     sowMode: '播撒模式',
     sowStandard: '標準單次',
@@ -1801,8 +1888,11 @@ const overrides = {
     errorBannerTitle: '發生未預期的錯誤。',
     errorResetBtn: '重設設定',
     errorReloadBtn: '重新載入',
-    helpShortcuts: '快捷鍵：Esc 關閉視窗 · ? 開啟說明 · Ctrl/⌘+S 下載離線單檔',
-    helpTitle: '使用說明與規則',
+    helpShortcuts: '快捷鍵：1–6 播撒 · ←/→ 悔棋／前進 · Esc 關閉 · ? 設定與說明 · Ctrl/⌘+S 離線單檔',
+    helpTitle: '設定與規則說明',
+    settingsTitle: '外觀與偏好設定',
+    boardTheme: '棋盤配色',
+    sowAnim: '播撒動畫',
     helpRulesHtml: '<b>勝負目標：</b>在己方大洞（先手在右、後手在左）收集比對手更多的棋子。<br><br><b>逆時針播撒：</b>點擊己方非空小洞，將該洞清空並逆時針依序投入各洞與己方大洞，<b>跳過對手大洞</b>。<br><br><b>再走一次：</b>最後一顆剛好落入<b>己方大洞</b>時，立即獲得額外回合（棋譜標記 <b>*</b>）。<br><br><b>空洞捕獲：</b>標準模式下，最後一顆落入<b>己方空洞</b>且對面敵洞有子（或開啟空洞必收）時，將該顆與對面敵洞全部棋子收入己方大洞。<br><br><b>變體規則：</b>點 <b>模式</b> 可切換 <b>(6,3)/(6,4)/(6,5)/(6,6)</b>、<b>連播 (Avalanche)</b>、<b>空洞捕獲規則</b>與<b>先手交換 (Pie Rule)</b>。<br><br><b>◎ 評估與算透單位：</b>固定以特級大師引擎評估；單人對電腦時會依對手難度（Lv.1–Lv.6）換算預期勝率且不掩蓋明顯失誤。進入完全算透殘局時改以精確子差標示（如 <b>勝+8 / 和0 / 負4</b>）。',
     installTitle: '安裝與離線使用',
     installIos: 'iPhone / iPad Safari：點「分享」→「加入主畫面」。',
@@ -1853,9 +1943,23 @@ const overrides = {
     undo: '悔棋',
     forward: '前进',
     swapSides: '换手',
+    flipBoard: '翻转视角',
+    boardFlippedSouth: '当前下方：先手 (S)',
+    boardFlippedNorth: '当前下方：后手 (N)',
     eval: '评估',
     evalStrength: '评估强度',
     newGame: '新一局',
+    confirmNewGame: '再按一次重开',
+    confirmNewGameToast: '4 秒内再点一次“新一局”即可重新开始',
+    exactSolved: '已算清终局胜负',
+    exactSolvedLead: '已算清终局：最佳走法领先 {n} 子',
+    exactSolvedBehind: '已算清终局：最佳走法落后 {n} 子',
+    exactSolvedDraw: '已算清终局：最佳走法和局 (0)',
+    helpTitle: '设置与规则说明',
+    settingsTitle: '外观与偏好设置',
+    boardTheme: '棋盘配色',
+    sowAnim: '播撒动画',
+    customRulesHint: '连播 (Avalanche)：最后一颗落入非空小洞会继续播撒；先手交换 (Pie Rule)：先手第一回合结束后，后手可选择接手先手盘面。',
     modeBtn: '模式',
     aiMove: '让电脑走',
     ioBtn: '存/读',
@@ -5530,7 +5634,9 @@ var count = 0;
   let evalStrength = 6;
   let animEnabled = true;
   let boardTheme = 'wood';
+  let boardFlipped = false;
   let assistMode = 'off'; // 'off' | 'both' | 'south' | 'north'
+  let newGameConfirmTimer = null;
 
   let rules = E.normalizeRules(E.DEFAULT_RULES);
   let startState = null; // non-null if custom endgame or study start
@@ -5823,25 +5929,83 @@ var count = 0;
     }
   }
 
+  function clearMovePreview() {
+    for (let i = 0; i < 14; i++) {
+      const el = $('pit-' + i);
+      if (el) el.classList.remove('preview-land', 'preview-extra', 'preview-capture');
+    }
+  }
+
+  function showMovePreview(pitIdx) {
+    clearMovePreview();
+    if (isAnimating || mode === 'setup') return;
+    if (pitIdx === 6 || pitIdx === 13) return;
+    const st = getDisplayedState();
+    if (!isHumanTurn(st)) return;
+    const isSouthPit = pitIdx < 6;
+    if ((st.turn === E.SOUTH && !isSouthPit) || (st.turn === E.NORTH && isSouthPit)) return;
+    if (st.pits[pitIdx] <= 0) return;
+    const moveOffset = isSouthPit ? pitIdx : pitIdx - 7;
+    const preview = E.applyMove(st, moveOffset, { recordTrace: false });
+    if (!preview || !preview.lastMove) return;
+    const lm = preview.lastMove;
+    const endEl = $('pit-' + lm.endPit);
+    if (lm.extraTurn && endEl) {
+      endEl.classList.add('preview-extra');
+    } else if (endEl) {
+      endEl.classList.add('preview-land');
+    }
+    if (lm.captured > 0 && lm.endPit !== 6 && lm.endPit !== 13) {
+      const oppEl = $('pit-' + (12 - lm.endPit));
+      const storeEl = $('pit-' + (st.turn === E.SOUTH ? E.SOUTH_STORE : E.NORTH_STORE));
+      if (oppEl) oppEl.classList.add('preview-capture');
+      if (storeEl) storeEl.classList.add('preview-capture');
+    }
+  }
+
+  function clearNewGameConfirm() {
+    if (newGameConfirmTimer) {
+      clearTimeout(newGameConfirmTimer);
+      newGameConfirmTimer = null;
+    }
+    const btn = $('newGameBtn');
+    if (btn) {
+      btn.classList.remove('confirm-danger');
+      const sp = btn.querySelector('[data-text]');
+      if (sp) sp.textContent = t('newGame');
+    }
+  }
+
   function renderBoard(overridePits, animHitPit, captureFlashPits) {
     const st = getDisplayedState();
     const pits = overridePits || st.pits;
     const wrap = $('boardWrap');
-    wrap.className = 'board-wrap theme-' + boardTheme + (mode === 'setup' ? ' setup-mode' : '');
+    const isFlipped = mode === 'local' && boardFlipped;
+    wrap.className = 'board-wrap theme-' + boardTheme + (mode === 'setup' ? ' setup-mode' : '') + (isFlipped ? ' flipped' : '');
 
     const canClick = !overridePits && isHumanTurn(st);
     const evalMap = new Map();
     let bestScore = -Infinity;
     let anyExact = false;
+    let topExactDiff = null;
     if (!overridePits && latestEval && latestEval.length > 0) {
       for (const item of latestEval) {
         evalMap.set(item.move, item);
         if (item.score > bestScore) bestScore = item.score;
-        if (item.exact) anyExact = true;
+        if (item.exact) {
+          anyExact = true;
+          if (item.best || topExactDiff === null) topExactDiff = item.seedDiff;
+        }
       }
     }
 
-    $('exactBanner').hidden = !anyExact;
+    const exactBanner = $('exactBanner');
+    exactBanner.hidden = !anyExact;
+    if (anyExact) {
+      if (topExactDiff > 0) exactBanner.textContent = t('exactSolvedLead').replace('{n}', String(topExactDiff));
+      else if (topExactDiff < 0) exactBanner.textContent = t('exactSolvedBehind').replace('{n}', String(Math.abs(topExactDiff)));
+      else exactBanner.textContent = t('exactSolvedDraw');
+    }
 
     for (let i = 0; i < 14; i++) {
       const btn = $('pit-' + i);
@@ -5850,7 +6014,7 @@ var count = 0;
       cnt.textContent = String(pits[i]);
       renderSeedCloud(i, pits[i]);
 
-      btn.classList.remove('playable', 'last-move', 'anim-hit', 'capture-flash', 'eval-best');
+      btn.classList.remove('playable', 'last-move', 'anim-hit', 'capture-flash', 'eval-best', 'preview-land', 'preview-extra', 'preview-capture');
 
       if (animHitPit === i) btn.classList.add('anim-hit');
       if (captureFlashPits && captureFlashPits.includes(i)) btn.classList.add('capture-flash');
@@ -5913,6 +6077,13 @@ var count = 0;
     $('levelSelect').value = String(aiLevel);
     $('levelSelect').disabled = mode === 'online' || mode === 'spectator';
     $('evalStrength').value = String(evalStrength);
+    $('evalStrength').hidden = !evalEnabled;
+    const evalGroup = $('evalStrength').closest('.eval-group');
+    if (evalGroup) evalGroup.classList.toggle('eval-off', !evalEnabled);
+
+    if (mode !== 'local') boardFlipped = false;
+    const swapSpan = $('swapBtn').querySelector('[data-text]');
+    if (swapSpan) swapSpan.textContent = mode === 'local' ? t('flipBoard') : t('swapSides');
 
     // Side labels
     if (mode === 'ai') {
@@ -6115,6 +6286,8 @@ var count = 0;
 
   function executePlayerMove(move) {
     if (isAnimating) return;
+    clearNewGameConfirm();
+    clearMovePreview();
 
     // Study guess mode check
     if (mode === 'study' && studyItem && studyGuessMode) {
@@ -6228,6 +6401,8 @@ var count = 0;
   }
 
   function startNewGame(customStart) {
+    clearNewGameConfirm();
+    clearMovePreview();
     clearTimeout(aiTimer);
     stopStudyAuto();
     resignedBy = null;
@@ -6362,7 +6537,7 @@ var count = 0;
   }
 
   function getResultShareUrl() {
-    return getCleanBaseUrl();
+    return buildShareUrl();
   }
 
   function renderQrInto(el, text) {
@@ -6649,10 +6824,16 @@ var count = 0;
 
   // Bind Events
   function bindEvents() {
-    // Pits & Stores clicks
+    // Pits & Stores clicks + hover/focus landing preview
     for (let i = 0; i < 14; i++) {
       const el = $('pit-' + i);
       if (!el) continue;
+      if (i !== 6 && i !== 13) {
+        el.addEventListener('pointerenter', () => showMovePreview(i));
+        el.addEventListener('pointerleave', clearMovePreview);
+        el.addEventListener('focus', () => showMovePreview(i));
+        el.addEventListener('blur', clearMovePreview);
+      }
       el.addEventListener('click', () => {
         if (mode === 'setup') {
           setupPits[i] = Math.max(0, Math.min(99, setupPits[i] + setupDelta));
@@ -6705,7 +6886,9 @@ var count = 0;
         renderAll();
         scheduleAiIfNeeded();
       } else if (mode === 'local') {
-        showToast(t('swapSides'), $('swapBtn'));
+        boardFlipped = !boardFlipped;
+        renderAll();
+        showToast(boardFlipped ? t('boardFlippedNorth') : t('boardFlippedSouth'), $('swapBtn'));
       }
     });
 
@@ -6720,7 +6903,19 @@ var count = 0;
       renderAll();
     });
 
-    $('newGameBtn').addEventListener('click', () => startNewGame(null));
+    $('newGameBtn').addEventListener('click', () => {
+      const needsConfirm = mode !== 'setup' && mode !== 'study' && gameState.ply >= 4 && !gameState.finished && !resignedBy;
+      if (needsConfirm && !newGameConfirmTimer) {
+        const btn = $('newGameBtn');
+        btn.classList.add('confirm-danger');
+        const sp = btn.querySelector('[data-text]');
+        if (sp) sp.textContent = t('confirmNewGame');
+        showToast(t('confirmNewGameToast'), btn);
+        newGameConfirmTimer = setTimeout(clearNewGameConfirm, 4000);
+        return;
+      }
+      startNewGame(null);
+    });
 
     $('aiMoveBtn').addEventListener('click', () => {
       const st = getDisplayedState();
@@ -6962,9 +7157,10 @@ var count = 0;
 
     // Share dialog & R053 high-motivation result share
     $('shareNativeBtn').addEventListener('click', e => {
-      const shareUrl = mode === 'online' && p2pSession ? buildShareUrl() : getResultShareUrl();
+      const shareUrl = $('shareUrlInput').value || buildShareUrl();
+      const ruleTag = ruleSummaryLabel(gameState.rules);
       const text = (gameState.finished || resignedBy)
-        ? `${t('shareResultText')} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`
+        ? `${t('shareResultText')} ${ruleTag} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`
         : t('shareSiteText');
       shareViaNativeOrCopy(shareUrl, text, e.currentTarget);
     });
@@ -6975,7 +7171,8 @@ var count = 0;
     });
     if ($('resultShareBtn')) {
       $('resultShareBtn').addEventListener('click', e => {
-        const text = `${t('shareResultText')} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`;
+        const ruleTag = ruleSummaryLabel(gameState.rules);
+        const text = `${t('shareResultText')} ${ruleTag} (${gameState.pits[E.SOUTH_STORE]}:${gameState.pits[E.NORTH_STORE]})`;
         shareViaNativeOrCopy(getResultShareUrl(), text, e.currentTarget);
       });
     }
@@ -7014,6 +7211,37 @@ var count = 0;
         if (!openDlg) {
           e.preventDefault();
           $('helpDialog').showModal();
+        }
+        return;
+      }
+      if (!editable && !document.querySelector('dialog[open]')) {
+        if (e.key >= '1' && e.key <= '6') {
+          const st = getDisplayedState();
+          if (isHumanTurn(st)) {
+            const moveOffset = Number(e.key) - 1;
+            if (E.isLegalMove(st, moveOffset)) {
+              e.preventDefault();
+              executePlayerMove(moveOffset);
+            }
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (mode === 'study') {
+            e.preventDefault();
+            stopStudyAuto();
+            stepStudy(-1);
+          } else if (!$('undoBtn').disabled) {
+            e.preventDefault();
+            doUndo();
+          }
+        } else if (e.key === 'ArrowRight') {
+          if (mode === 'study') {
+            e.preventDefault();
+            stopStudyAuto();
+            stepStudy(1);
+          } else if (!$('forwardBtn').disabled) {
+            e.preventDefault();
+            doForward();
+          }
         }
       }
     });
