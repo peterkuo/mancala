@@ -1,7 +1,7 @@
 # 專案交接 — Mancala (`mancala`)
 
 ## 目標與使用情境
-- 符合 10 項棋類實作憲法與 `webapp-kit` 最新規範（含 R098–R100）的純靜態二人對戰 **播棋（Mancala / Kalah）** Web App（`v003`，MIT 授權）。
+- 符合 10 項棋類實作憲法與 `webapp-kit` 最新規範（含 R098–R100）的純靜態二人對戰 **播棋（Mancala / Kalah）** Web App（`v004`，MIT 授權）。
 - 支援全裝置（桌機 `1280×800` 雙欄、手機 `390×844` 單欄 0px 溢出），預設標準 Kalah (6,4)，並透過一鍵預設與 4 維度選項支援 `(6,3)/(6,4)/(6,5)/(6,6)`、連播 Avalanche、空洞捕獲變體與先手交換 Pie Rule。
 
 ## 使用者已確認的偏好、專案例外及原因
@@ -12,12 +12,18 @@
 ## 檔案分工、資料保存、版本與快取機制
 - 核心模組：`engine.js`（純不可變規則與編解碼，本輪未動）、`ai.js`（Zobrist TT + PVS + 殘局精算 + `opponentLevel`，本輪未動）、`classics.js`（8 題經典題庫）、`pvp.js`（WebRTC P2P + 8 人觀戰 + 封包驗證）、`app.js`（UI/動畫/R053 分享/防禦性儲存/全域錯誤逃生/快捷鍵）、`locales.js`（18 語系）、`qr.js`（`@paulmillr/qr` MIT）。
 - 本機保存：`localStorage` 鍵 `mancala:state:v1`（含 `schemaVersion: 1`，損毀 JSON 自動清除安全降級）、`mancala:lang`、`mancala:theme`；全域錯誤逃生出口 `#errorBanner` 提供逐鍵重設設定與重新載入（使用 `history.go(0)`）。
-- 版本與歷史：`version.js` = `v003`；`history/v002.html`（`b79ba729fba82b258afd9b88f98bd75a8f82d52d`）與 `history/v001.html` 已封存於 `history/index.json`；`sw.js` 採瀏覽器自動更新／主畫面安裝版手動更新雙軌快取。
+- 版本與歷史：`version.js` = `v004`；`history/v002.html`（`b79ba729fba82b258afd9b88f98bd75a8f82d52d`）與 `history/v001.html` 已封存於 `history/index.json`；`sw.js` 採瀏覽器自動更新／主畫面安裝版手動更新雙軌快取。
 - CI 自動驗證：`.github/workflows/verify.yml` ＋ `tools/smoke.mjs`（涵蓋 `verify.mjs`、`audit-mancala.mjs`、`audit-mutation.mjs`、Playwright 桌機/手機煙霧測試與 Pages 發布後檢查）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生 `v003` `offline.html`，已通過 `tools/verify.mjs` 16/16、`fixedHTML(v003)` 與 `stability-smoke` 5/5 門檻（無外部請求、完整內嵌 MIT 授權條款、`file://` 分享連結自動降級至 `https://peterkuo.github.io/mancala/#fen=...`）。
 - 圖示由 `tools/icons.mjs` 程式生成原創木質播棋盤 PNG（180/192/512）。
+
+## 本輪（`v004`）Wave 2 對齊紀錄（2026-12-27，`TWO-PLAYER-GAME-SPEC.md` v2＋`R163` 護眼配色）
+- **R111/R168 `<dialog>` 排序修復**：將 `#helpDialog` 移至所有 `<dialog>` 最前方，清除 `multi-dialog-help-order` 警告（並順帶修正 `site.js` 更新重整判斷對象）。
+- **`R163` 護眼背景與功能區配色**：於「？」偏好設定新增 6 組校準色票與自訂 `<input type="color">`（WCAG 亮度推導 `--surface`/`--surface-2`/`--line`/`--ink`/`--danger` 及各橫幅變數），持久化至 `mancala:bgTheme`／`mancala:bgCustom`（並納入 `#errorResetBtn` 清理），深色微降棋盤亮度濾鏡並附 `evalBasisNote`。
+- **`v2` 體驗升級（保留 `engine.js`/`ai.js`/`classics.js` 零更動）**：新增 `#evalBar` 勝率條（絕對於 `#boardWrap` 頂緣 `4px`，0px 擠移）、猜招防洩題（暫停評估並鎖定 `#evalBtn`，退出／接手自動恢復）、線上認輸 3 秒二次確認（`R099`）與 18 語系 11 個新鍵值，重建 `offline.html`（`v004`）。
+- **驗收與備註**：`verify.mjs` **16/16 PASS**、`stability-lint` **0 error, 0 warn**（已對齊 `R110/R174` 精確白名單並直接於 `index.html` 靜態掛載 `href="https://peterkuo.github.io/webApps/"`）、`stability-smoke` **8/8 gates PASS**。
 
 ## 本輪（`v003`）依 `docs/REVIEW.md` 修繕摘要
 - **修復 3 處關鍵 Bug 與分享遺漏**：

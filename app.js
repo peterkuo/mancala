@@ -12,7 +12,87 @@ var count = 0;
   const STORAGE_KEY = 'mancala:state:v1';
   const LANG_KEY = 'mancala:lang';
   const THEME_KEY = 'mancala:theme';
+  const BG_KEY = 'mancala:bgTheme';
+  const BG_CUSTOM_KEY = 'mancala:bgCustom';
   const SCHEMA_VERSION = 1;
+
+  // R163: Eye-care background + functional chrome palettes (preset + custom luminance-adaptive hex)
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f4', surface2: '#ece7da', ink: '#2c2a26', muted: '#5c574e', line: '#d8d1c2', accent: '#38574a', accentHover: '#2c463b', danger: '#a03333', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surface2: '#d5cebe', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentHover: '#284035', danger: '#a82622', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surface2: '#c8d6c9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentHover: '#224231', danger: '#a42622', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surface2: '#c8d2dc', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentHover: '#213d55', danger: '#a42622', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surface2: '#3a332b', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentHover: '#6a937a', danger: '#ff8c82', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surface2: '#2a312e', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentHover: '#689f82', danger: '#ff8c82', dark: true }
+  };
+
+  function hexToRgb(hex) {
+    const clean = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!clean) return null;
+    const n = parseInt(clean[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + clamp(r) + clamp(g) + clamp(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const sh = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb),
+      surface: sh(dark ? 14 : 11),
+      surface2: sh(dark ? 26 : -14),
+      line: sh(dark ? 44 : -32),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentHover: dark ? '#699f83' : '#233f32',
+      danger: dark ? '#ff8c82' : '#a82622',
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--surface-2', p.surface2);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--border', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-hover', p.accentHover);
+    root.setProperty('--danger', p.danger);
+    root.setProperty('--danger-bg', p.dark ? '#4c2623' : '#f9ecea');
+    root.setProperty('--danger-fg', p.dark ? '#ffb5ad' : '#7c1f1f');
+    root.setProperty('--exact-bg', p.dark ? '#23382c' : '#e5efe9');
+    root.setProperty('--exact-fg', p.dark ? '#a8dfc0' : '#214536');
+    root.setProperty('--exact-border', p.dark ? '#4f7a62' : '#b8d3c5');
+    root.setProperty('--p2p-bg', p.dark ? '#23382c' : '#eef3f0');
+    root.setProperty('--p2p-border', p.dark ? '#4f7a62' : '#c2d4ca');
+    root.setProperty('--pie-bg', p.dark ? '#3d301d' : '#fbf2de');
+    root.setProperty('--pie-border', p.dark ? '#695232' : '#e6cb93');
+    root.setProperty('--result-bg', p.dark ? '#3d301d' : '#fbf3e2');
+    root.setProperty('--result-border', p.dark ? '#695232' : '#d9be83');
+    root.setProperty('--error-bg', p.dark ? '#33201e' : '#f9ecea');
+    root.setProperty('--error-fg', p.dark ? '#ffb5ad' : '#6b2020');
+    root.setProperty('--error-border', p.dark ? '#6e3e3a' : '#dfb7b2');
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', sw.dataset.bgTheme === themeKey ? 'true' : 'false');
+    }
+    const picker = document.getElementById('bgColorPicker');
+    if (picker) {
+      picker.value = themeKey === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
   const CANONICAL_URL = 'https://peterkuo.github.io/mancala/';
 
   // Application State
@@ -43,6 +123,7 @@ var count = 0;
   let studyStep = 0;
   let studyAutoTimer = null;
   let studyGuessMode = false;
+  let studyEvalPausedByGuess = false;
   let studyCat = 'all';
   let returnStudySnapshot = null;
 
@@ -521,6 +602,8 @@ var count = 0;
     $('swapBtn').disabled = mode === 'online' || mode === 'spectator' || mode === 'setup' || mode === 'study' || isAnimating;
     $('aiMoveBtn').disabled = lockedByOnline || mode === 'online' || mode === 'setup' || mode === 'study' || st.finished || Boolean(resignedBy);
     $('evalBtn').classList.toggle('active', evalEnabled);
+    $('evalBtn').disabled = mode === 'study' && studyGuessMode;
+    syncEvalBar(st);
 
     // Sub-panels
     $('setupBar').hidden = mode !== 'setup';
@@ -564,6 +647,22 @@ var count = 0;
 
     // Move list
     renderMoveList();
+  }
+
+  function syncEvalBar(st) {
+    const bar = $('evalBar');
+    const fill = $('evalBarFill');
+    if (!bar || !fill) return;
+    const show = evalEnabled && latestEval && latestEval.length > 0 && !(mode === 'study' && studyGuessMode) && mode !== 'setup' && !st.finished && !resignedBy;
+    bar.hidden = !show;
+    if (!show) return;
+    const top = latestEval[0];
+    const sidePct = typeof top.winProb === 'number' ? Math.max(1, Math.min(99, Math.round(top.winProb * 100))) : 50;
+    const southPct = st.turn === E.SOUTH ? sidePct : (100 - sidePct);
+    fill.style.width = `${southPct}%`;
+    const lbl = t('evalBarLabel').replace('{pct}', String(southPct));
+    bar.setAttribute('title', lbl);
+    bar.setAttribute('aria-label', lbl);
   }
 
   function renderMoveList() {
@@ -1416,8 +1515,22 @@ var count = 0;
       renderAll();
     });
 
+    let resignArmed = false;
+    let resignArmTimer = null;
+    const resetResignArm = () => {
+      resignArmed = false;
+      if (resignArmTimer) { clearTimeout(resignArmTimer); resignArmTimer = null; }
+      $('p2pResignBtn').textContent = t('resign');
+    };
     $('p2pResignBtn').addEventListener('click', () => {
       if (mode !== 'online' || !p2pConnected || !p2pSession) return;
+      if (!resignArmed) {
+        resignArmed = true;
+        $('p2pResignBtn').textContent = t('resignConfirm');
+        resignArmTimer = setTimeout(resetResignArm, 3000);
+        return;
+      }
+      resetResignArm();
       const mySide = getMyOnlineSide();
       resignedBy = mySide;
       p2pSession.send({ type: 'resign', player: mySide, matchId: p2pMatchId });
@@ -1472,10 +1585,20 @@ var count = 0;
     });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuessMode = !studyGuessMode;
+      if (studyGuessMode && evalEnabled) {
+        studyEvalPausedByGuess = true;
+        evalEnabled = false;
+        latestEval = null;
+      } else if (!studyGuessMode && studyEvalPausedByGuess) {
+        evalEnabled = true;
+        studyEvalPausedByGuess = false;
+      }
       renderAll();
     });
     $('studyTakeoverBtn').addEventListener('click', () => {
       stopStudyAuto();
+      if (studyEvalPausedByGuess) { evalEnabled = true; studyEvalPausedByGuess = false; }
+      studyGuessMode = false;
       returnStudySnapshot = { item: studyItem, step: studyStep };
       const curPos = E.cloneState(gameState);
       mode = 'ai';
@@ -1576,6 +1699,8 @@ var count = 0;
         safeRemoveStorage(STORAGE_KEY);
         safeRemoveStorage(LANG_KEY);
         safeRemoveStorage(THEME_KEY);
+        safeRemoveStorage(BG_KEY);
+        safeRemoveStorage(BG_CUSTOM_KEY);
         history.go(0);
       });
     }
@@ -1692,6 +1817,28 @@ var count = 0;
   if (otherAppsLink) otherAppsLink.setAttribute('href', 'https://peterkuo.github.io/webApps/');
   const savedTheme = safeGetStorage(THEME_KEY);
   if (['wood', 'sage', 'slate'].includes(savedTheme)) boardTheme = savedTheme;
+  let savedBg = safeGetStorage(BG_KEY) || 'warm';
+  let savedBgCustom = safeGetStorage(BG_CUSTOM_KEY) || '#f4f1e8';
+  if (savedBg !== 'custom' && !Object.hasOwn(BG_PRESETS, savedBg)) savedBg = 'warm';
+  if (!/^#[0-9a-f]{6}$/i.test(savedBgCustom)) savedBgCustom = '#f4f1e8';
+  applyBgTheme(savedBg, savedBgCustom);
+  for (const sw of document.querySelectorAll('.bg-swatch')) {
+    sw.addEventListener('click', () => {
+      savedBg = sw.dataset.bgTheme;
+      safeSetStorage(BG_KEY, savedBg);
+      applyBgTheme(savedBg, savedBgCustom);
+    });
+  }
+  const bgPicker = $('bgColorPicker');
+  if (bgPicker) {
+    bgPicker.addEventListener('input', () => {
+      savedBg = 'custom';
+      savedBgCustom = bgPicker.value;
+      safeSetStorage(BG_KEY, 'custom');
+      safeSetStorage(BG_CUSTOM_KEY, savedBgCustom);
+      applyBgTheme('custom', savedBgCustom);
+    });
+  }
   loadStateFromStorage();
   bindEvents();
   initLanguage();

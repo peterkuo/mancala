@@ -25,6 +25,20 @@
   --line: #d8d1c2;
   --border: var(--line);
   --danger: #a03333;
+  --danger-bg: #f9ecea;
+  --danger-fg: #7c1f1f;
+  --exact-bg: #e5efe9;
+  --exact-fg: #214536;
+  --exact-border: #b8d3c5;
+  --p2p-bg: #eef3f0;
+  --p2p-border: #c2d4ca;
+  --pie-bg: #fbf2de;
+  --pie-border: #e6cb93;
+  --result-bg: #fbf3e2;
+  --result-border: #d9be83;
+  --error-bg: #f9ecea;
+  --error-fg: #6b2020;
+  --error-border: #dfb7b2;
   --gold: #9a6312;
   --gold-border: #7d4f0d;
   --gold-hover: #7f510e;
@@ -196,13 +210,13 @@ select {
 }
 
 .btn.confirm-danger {
-  background: #f9ecea;
-  color: #7c1f1f;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
   border-color: var(--danger);
 }
 
 .btn.confirm-danger:hover:not(:disabled) {
-  background: #f3d8d4;
+  filter: brightness(0.95);
 }
 
 .accent-btn {
@@ -258,9 +272,9 @@ select {
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 12px;
-  background: #f9ecea;
-  color: #6b2020;
-  border: 1px solid #dfb7b2;
+  background: var(--error-bg);
+  color: var(--error-fg);
+  border: 1px solid var(--error-border);
   border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 600;
@@ -341,9 +355,9 @@ select {
 }
 
 .exact-banner {
-  background: #e5efe9;
-  color: #214536;
-  border: 1px solid #b8d3c5;
+  background: var(--exact-bg);
+  color: var(--exact-fg);
+  border: 1px solid var(--exact-border);
   border-radius: 10px;
   padding: 5px 12px;
   font-size: 0.83rem;
@@ -356,8 +370,8 @@ select {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  background: #eef3f0;
-  border: 1px solid #c2d4ca;
+  background: var(--p2p-bg);
+  border: 1px solid var(--p2p-border);
   border-radius: 10px;
   padding: 7px 12px;
   font-size: 0.85rem;
@@ -373,6 +387,7 @@ select {
 
 /* Mancala Board Themes */
 .board-wrap {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(56px, 0.9fr) minmax(0, 6fr) minmax(56px, 0.9fr);
   gap: 10px;
@@ -382,6 +397,30 @@ select {
   box-shadow: 0 10px 26px rgba(44, 42, 38, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   user-select: none;
   touch-action: manipulation;
+}
+
+body[data-bg-dark="1"] .board-wrap {
+  filter: brightness(0.92) contrast(1.02);
+}
+
+.eval-bar {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(184, 107, 53, 0.88);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.eval-bar-fill {
+  height: 100%;
+  width: 50%;
+  background: #38574a;
+  transition: width 0.25s ease;
 }
 
 .board-wrap.theme-wood {
@@ -581,8 +620,8 @@ select {
   justify-content: center;
   gap: 10px;
   padding: 6px 10px;
-  background: #fbf2de;
-  border: 1px solid #e6cb93;
+  background: var(--pie-bg);
+  border: 1px solid var(--pie-border);
   border-radius: 12px;
 }
 
@@ -593,8 +632,8 @@ select {
   flex-wrap: wrap;
   gap: 8px 12px;
   padding: 10px 14px;
-  background: #fbf3e2;
-  border: 1px solid #d9be83;
+  background: var(--result-bg);
+  border: 1px solid var(--result-border);
   border-radius: var(--radius);
   box-shadow: 0 4px 12px rgba(44, 42, 38, 0.07);
 }
@@ -858,6 +897,61 @@ dialog::backdrop {
   flex-wrap: wrap;
 }
 
+.bg-theme-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bg-swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.bg-swatch {
+  min-width: 32px;
+  width: 32px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+}
+
+.bg-swatch[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.bg-custom-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+#bgColorPicker {
+  width: 36px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.eval-basis-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 .full-input, .full-textarea {
   width: 100%;
   font: inherit;
@@ -1093,7 +1187,7 @@ dialog::backdrop {
     <div class="brand-group">
       <h1 id="appTitle" data-text="title">Mancala</h1>
       <span id="modeBadge" class="badge" data-text="modeAi">vs AI</span>
-      <span class="ver" dir="ltr"><span id="version">v003</span> <span class="byline">by TaiOne</span></span>
+      <span class="ver" dir="ltr"><span id="version">v004</span> <span class="byline">by TaiOne</span></span>
     </div>
     <div class="top-controls">
       <select id="levelSelect" aria-label="AI Level">
@@ -1142,6 +1236,9 @@ dialog::backdrop {
       </div>
 
       <div id="boardWrap" class="board-wrap theme-wood" role="region" aria-label="Mancala Board">
+        <div id="evalBar" class="eval-bar" hidden aria-hidden="true">
+          <div id="evalBarFill" class="eval-bar-fill"></div>
+        </div>
         <!-- North Store (Left, index 13) -->
         <button type="button" id="pit-13" class="store north-store" data-pit="13" aria-label="North Store">
           <span class="pit-tag">N</span>
@@ -1275,6 +1372,83 @@ dialog::backdrop {
       </div>
     </aside>
   </main>
+
+  <!-- Help Dialog (first dialog per R111/R168) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="helpTitle">Guide & Rules</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body help-body">
+      <section class="dlg-section settings-section">
+        <h3 data-text="settingsTitle">Settings & Appearance</h3>
+        <div class="form-grid">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" aria-label="Language"></select>
+
+          <span class="settings-label" data-text="boardTheme">Board Theme</span>
+          <div class="theme-group" role="group" aria-label="Board Theme">
+            <button type="button" class="pill-btn theme-btn active" data-theme="wood" data-text="themeWood">Wood</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="sage" data-text="themeSage">Sage</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="slate" data-text="themeSlate">Slate</button>
+          </div>
+
+          <span class="settings-label" data-text="sowAnim">Sowing Animation</span>
+          <div>
+            <button type="button" id="animToggleBtn" class="pill-btn" data-text="animOn">Anim: On</button>
+          </div>
+
+          <span class="settings-label" data-text="bgThemeLabel">Page background</span>
+          <div class="bg-theme-controls">
+            <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+              <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+            </div>
+            <label class="bg-custom-label">
+              <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom background">
+            </label>
+          </div>
+        </div>
+        <p class="eval-basis-note" data-text="evalBasisNote"></p>
+      </section>
+
+      <div id="helpRulesContent" class="help-rules"></div>
+      <p class="help-shortcuts" data-text="helpShortcuts">Shortcuts: 1–6 sow · ←/→ undo/forward · Esc close · ? help · Ctrl/⌘+S offline HTML</p>
+
+      <h3 data-text="installTitle">Install & Offline</h3>
+      <p data-text="installIos">iOS Safari: tap Share -> Add to Home Screen.</p>
+      <p data-text="installAndroid">Android Chrome: tap Menu -> Install app / Add to Home Screen.</p>
+
+    <p data-text="fixedVersion"></p>
+
+      <p class="legal-row"><details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details></p>
+      <p class="other-apps-row"><a id="otherAppsLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a></p>
+    </div>
+  </dialog>
 
   <!-- Mode & Rules Dialog -->
   <dialog id="modeDialog">
@@ -1454,70 +1628,9 @@ dialog::backdrop {
     </div>
   </dialog>
 
-  <!-- Help Dialog -->
-  <dialog id="helpDialog" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="helpTitle">Guide & Rules</h2>
-      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
-    </div>
-    <div class="dialog-body help-body">
-      <section class="dlg-section settings-section">
-        <h3 data-text="settingsTitle">Settings & Appearance</h3>
-        <div class="form-grid">
-          <label for="language" data-text="language">Language</label>
-          <select id="language" aria-label="Language"></select>
-
-          <span class="settings-label" data-text="boardTheme">Board Theme</span>
-          <div class="theme-group" role="group" aria-label="Board Theme">
-            <button type="button" class="pill-btn theme-btn active" data-theme="wood" data-text="themeWood">Wood</button>
-            <button type="button" class="pill-btn theme-btn" data-theme="sage" data-text="themeSage">Sage</button>
-            <button type="button" class="pill-btn theme-btn" data-theme="slate" data-text="themeSlate">Slate</button>
-          </div>
-
-          <span class="settings-label" data-text="sowAnim">Sowing Animation</span>
-          <div>
-            <button type="button" id="animToggleBtn" class="pill-btn" data-text="animOn">Anim: On</button>
-          </div>
-        </div>
-      </section>
-
-      <div id="helpRulesContent" class="help-rules"></div>
-      <p class="help-shortcuts" data-text="helpShortcuts">Shortcuts: 1–6 sow · ←/→ undo/forward · Esc close · ? help · Ctrl/⌘+S offline HTML</p>
-
-      <h3 data-text="installTitle">Install & Offline</h3>
-      <p data-text="installIos">iOS Safari: tap Share -> Add to Home Screen.</p>
-      <p data-text="installAndroid">Android Chrome: tap Menu -> Install app / Add to Home Screen.</p>
-
-    <p data-text="fixedVersion"></p>
-
-      <p class="legal-row"><details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details></p>
-      <p class="other-apps-row"><a id="otherAppsLink" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a></p>
-    </div>
-  </dialog>
-
   <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1718,7 +1831,18 @@ const baseEn = {
   pastEmpty: 'No archived versions yet.',
   pastUnavailable: 'Archive unavailable offline.',
   licenseLabel: 'MIT License',
-  otherApps: 'View other apps by TaiOne ↗'
+  otherApps: 'View other apps by TaiOne ↗',
+  bgThemeLabel: 'Page background',
+  bgWarm: 'Warm ivory',
+  bgParchment: 'Parchment',
+  bgSage: 'Sage green',
+  bgSlate: 'Mist blue',
+  bgWalnut: 'Study dark wood',
+  bgCharcoal: 'Midnight charcoal',
+  bgCustom: 'Custom color',
+  evalBasisNote: 'Win% reflects opponent difficulty on Lv.1–5; Lv.6, two-player, and study use objective engine win%.',
+  resignConfirm: 'Tap again to resign',
+  evalBarLabel: 'South win rate {pct}%'
 };
 
 const overrides = {
@@ -2426,6 +2550,15 @@ const overrides = {
 const messages = { en: baseEn };
 for (const [code, patch] of Object.entries(overrides)) {
   messages[code] = { ...baseEn, ...patch };
+}
+
+const r163Extra = {
+  'zh-TW': { bgThemeLabel: '護眼背景配色', bgWarm: '暖米白', bgParchment: '護眼羊皮紙', bgSage: '護眼豆沙綠', bgSlate: '霧藍冷灰', bgWalnut: '書房深茶木', bgCharcoal: '深夜炭墨', bgCustom: '自訂顏色', evalBasisNote: '單人 Lv.1–5 評估勝率會依對手難度換算；Lv.6、雙人與打譜顯示客觀引擎勝率。', resignConfirm: '再按一次確認認輸', evalBarLabel: '南家勝率 {pct}%' },
+  'zh-CN': { bgThemeLabel: '护眼背景配色', bgWarm: '暖米白', bgParchment: '护眼羊皮纸', bgSage: '护眼豆沙绿', bgSlate: '雾蓝冷灰', bgWalnut: '书房深茶木', bgCharcoal: '深夜炭墨', bgCustom: '自定义颜色', evalBasisNote: '单人 Lv.1–5 评估胜率会按对手难度换算；Lv.6、双人与打谱显示客观引擎胜率。', resignConfirm: '再按一次确认认输', evalBarLabel: '南家胜率 {pct}%' },
+  ja: { bgThemeLabel: '背景テーマ', bgWarm: 'ウォームアイボリー', bgParchment: 'パーチメント', bgSage: 'セージグリーン', bgSlate: 'ミストブルー', bgWalnut: '書斎ダークウッド', bgCharcoal: 'ミッドナイト墨', bgCustom: 'カスタム色', evalBasisNote: 'Lv.1–5の勝率は相手の強さを反映し、Lv.6・対人・棋譜研究は客観評価です。', resignConfirm: 'もう一度押して投了', evalBarLabel: '南側の勝率 {pct}%' }
+};
+for (const [code, patch] of Object.entries(r163Extra)) {
+  if (messages[code]) Object.assign(messages[code], patch);
 }
 
 const languageNames = {
@@ -5622,7 +5755,87 @@ var count = 0;
   const STORAGE_KEY = 'mancala:state:v1';
   const LANG_KEY = 'mancala:lang';
   const THEME_KEY = 'mancala:theme';
+  const BG_KEY = 'mancala:bgTheme';
+  const BG_CUSTOM_KEY = 'mancala:bgCustom';
   const SCHEMA_VERSION = 1;
+
+  // R163: Eye-care background + functional chrome palettes (preset + custom luminance-adaptive hex)
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f4', surface2: '#ece7da', ink: '#2c2a26', muted: '#5c574e', line: '#d8d1c2', accent: '#38574a', accentHover: '#2c463b', danger: '#a03333', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surface2: '#d5cebe', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentHover: '#284035', danger: '#a82622', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surface2: '#c8d6c9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentHover: '#224231', danger: '#a42622', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surface2: '#c8d2dc', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentHover: '#213d55', danger: '#a42622', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surface2: '#3a332b', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentHover: '#6a937a', danger: '#ff8c82', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surface2: '#2a312e', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentHover: '#689f82', danger: '#ff8c82', dark: true }
+  };
+
+  function hexToRgb(hex) {
+    const clean = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!clean) return null;
+    const n = parseInt(clean[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + clamp(r) + clamp(g) + clamp(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const sh = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb),
+      surface: sh(dark ? 14 : 11),
+      surface2: sh(dark ? 26 : -14),
+      line: sh(dark ? 44 : -32),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentHover: dark ? '#699f83' : '#233f32',
+      danger: dark ? '#ff8c82' : '#a82622',
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--surface-2', p.surface2);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--border', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-hover', p.accentHover);
+    root.setProperty('--danger', p.danger);
+    root.setProperty('--danger-bg', p.dark ? '#4c2623' : '#f9ecea');
+    root.setProperty('--danger-fg', p.dark ? '#ffb5ad' : '#7c1f1f');
+    root.setProperty('--exact-bg', p.dark ? '#23382c' : '#e5efe9');
+    root.setProperty('--exact-fg', p.dark ? '#a8dfc0' : '#214536');
+    root.setProperty('--exact-border', p.dark ? '#4f7a62' : '#b8d3c5');
+    root.setProperty('--p2p-bg', p.dark ? '#23382c' : '#eef3f0');
+    root.setProperty('--p2p-border', p.dark ? '#4f7a62' : '#c2d4ca');
+    root.setProperty('--pie-bg', p.dark ? '#3d301d' : '#fbf2de');
+    root.setProperty('--pie-border', p.dark ? '#695232' : '#e6cb93');
+    root.setProperty('--result-bg', p.dark ? '#3d301d' : '#fbf3e2');
+    root.setProperty('--result-border', p.dark ? '#695232' : '#d9be83');
+    root.setProperty('--error-bg', p.dark ? '#33201e' : '#f9ecea');
+    root.setProperty('--error-fg', p.dark ? '#ffb5ad' : '#6b2020');
+    root.setProperty('--error-border', p.dark ? '#6e3e3a' : '#dfb7b2');
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', sw.dataset.bgTheme === themeKey ? 'true' : 'false');
+    }
+    const picker = document.getElementById('bgColorPicker');
+    if (picker) {
+      picker.value = themeKey === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
   const CANONICAL_URL = 'https://peterkuo.github.io/mancala/';
 
   // Application State
@@ -5653,6 +5866,7 @@ var count = 0;
   let studyStep = 0;
   let studyAutoTimer = null;
   let studyGuessMode = false;
+  let studyEvalPausedByGuess = false;
   let studyCat = 'all';
   let returnStudySnapshot = null;
 
@@ -6131,6 +6345,8 @@ var count = 0;
     $('swapBtn').disabled = mode === 'online' || mode === 'spectator' || mode === 'setup' || mode === 'study' || isAnimating;
     $('aiMoveBtn').disabled = lockedByOnline || mode === 'online' || mode === 'setup' || mode === 'study' || st.finished || Boolean(resignedBy);
     $('evalBtn').classList.toggle('active', evalEnabled);
+    $('evalBtn').disabled = mode === 'study' && studyGuessMode;
+    syncEvalBar(st);
 
     // Sub-panels
     $('setupBar').hidden = mode !== 'setup';
@@ -6174,6 +6390,22 @@ var count = 0;
 
     // Move list
     renderMoveList();
+  }
+
+  function syncEvalBar(st) {
+    const bar = $('evalBar');
+    const fill = $('evalBarFill');
+    if (!bar || !fill) return;
+    const show = evalEnabled && latestEval && latestEval.length > 0 && !(mode === 'study' && studyGuessMode) && mode !== 'setup' && !st.finished && !resignedBy;
+    bar.hidden = !show;
+    if (!show) return;
+    const top = latestEval[0];
+    const sidePct = typeof top.winProb === 'number' ? Math.max(1, Math.min(99, Math.round(top.winProb * 100))) : 50;
+    const southPct = st.turn === E.SOUTH ? sidePct : (100 - sidePct);
+    fill.style.width = `${southPct}%`;
+    const lbl = t('evalBarLabel').replace('{pct}', String(southPct));
+    bar.setAttribute('title', lbl);
+    bar.setAttribute('aria-label', lbl);
   }
 
   function renderMoveList() {
@@ -7026,8 +7258,22 @@ var count = 0;
       renderAll();
     });
 
+    let resignArmed = false;
+    let resignArmTimer = null;
+    const resetResignArm = () => {
+      resignArmed = false;
+      if (resignArmTimer) { clearTimeout(resignArmTimer); resignArmTimer = null; }
+      $('p2pResignBtn').textContent = t('resign');
+    };
     $('p2pResignBtn').addEventListener('click', () => {
       if (mode !== 'online' || !p2pConnected || !p2pSession) return;
+      if (!resignArmed) {
+        resignArmed = true;
+        $('p2pResignBtn').textContent = t('resignConfirm');
+        resignArmTimer = setTimeout(resetResignArm, 3000);
+        return;
+      }
+      resetResignArm();
       const mySide = getMyOnlineSide();
       resignedBy = mySide;
       p2pSession.send({ type: 'resign', player: mySide, matchId: p2pMatchId });
@@ -7082,10 +7328,20 @@ var count = 0;
     });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuessMode = !studyGuessMode;
+      if (studyGuessMode && evalEnabled) {
+        studyEvalPausedByGuess = true;
+        evalEnabled = false;
+        latestEval = null;
+      } else if (!studyGuessMode && studyEvalPausedByGuess) {
+        evalEnabled = true;
+        studyEvalPausedByGuess = false;
+      }
       renderAll();
     });
     $('studyTakeoverBtn').addEventListener('click', () => {
       stopStudyAuto();
+      if (studyEvalPausedByGuess) { evalEnabled = true; studyEvalPausedByGuess = false; }
+      studyGuessMode = false;
       returnStudySnapshot = { item: studyItem, step: studyStep };
       const curPos = E.cloneState(gameState);
       mode = 'ai';
@@ -7186,6 +7442,8 @@ var count = 0;
         safeRemoveStorage(STORAGE_KEY);
         safeRemoveStorage(LANG_KEY);
         safeRemoveStorage(THEME_KEY);
+        safeRemoveStorage(BG_KEY);
+        safeRemoveStorage(BG_CUSTOM_KEY);
         history.go(0);
       });
     }
@@ -7302,6 +7560,28 @@ var count = 0;
   if (otherAppsLink) otherAppsLink.setAttribute('href', 'https://peterkuo.github.io/webApps/');
   const savedTheme = safeGetStorage(THEME_KEY);
   if (['wood', 'sage', 'slate'].includes(savedTheme)) boardTheme = savedTheme;
+  let savedBg = safeGetStorage(BG_KEY) || 'warm';
+  let savedBgCustom = safeGetStorage(BG_CUSTOM_KEY) || '#f4f1e8';
+  if (savedBg !== 'custom' && !Object.hasOwn(BG_PRESETS, savedBg)) savedBg = 'warm';
+  if (!/^#[0-9a-f]{6}$/i.test(savedBgCustom)) savedBgCustom = '#f4f1e8';
+  applyBgTheme(savedBg, savedBgCustom);
+  for (const sw of document.querySelectorAll('.bg-swatch')) {
+    sw.addEventListener('click', () => {
+      savedBg = sw.dataset.bgTheme;
+      safeSetStorage(BG_KEY, savedBg);
+      applyBgTheme(savedBg, savedBgCustom);
+    });
+  }
+  const bgPicker = $('bgColorPicker');
+  if (bgPicker) {
+    bgPicker.addEventListener('input', () => {
+      savedBg = 'custom';
+      savedBgCustom = bgPicker.value;
+      safeSetStorage(BG_KEY, 'custom');
+      safeSetStorage(BG_CUSTOM_KEY, savedBgCustom);
+      applyBgTheme('custom', savedBgCustom);
+    });
+  }
   loadStateFromStorage();
   bindEvents();
   initLanguage();

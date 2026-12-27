@@ -9,6 +9,20 @@
   --line: #d8d1c2;
   --border: var(--line);
   --danger: #a03333;
+  --danger-bg: #f9ecea;
+  --danger-fg: #7c1f1f;
+  --exact-bg: #e5efe9;
+  --exact-fg: #214536;
+  --exact-border: #b8d3c5;
+  --p2p-bg: #eef3f0;
+  --p2p-border: #c2d4ca;
+  --pie-bg: #fbf2de;
+  --pie-border: #e6cb93;
+  --result-bg: #fbf3e2;
+  --result-border: #d9be83;
+  --error-bg: #f9ecea;
+  --error-fg: #6b2020;
+  --error-border: #dfb7b2;
   --gold: #9a6312;
   --gold-border: #7d4f0d;
   --gold-hover: #7f510e;
@@ -180,13 +194,13 @@ select {
 }
 
 .btn.confirm-danger {
-  background: #f9ecea;
-  color: #7c1f1f;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
   border-color: var(--danger);
 }
 
 .btn.confirm-danger:hover:not(:disabled) {
-  background: #f3d8d4;
+  filter: brightness(0.95);
 }
 
 .accent-btn {
@@ -242,9 +256,9 @@ select {
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 12px;
-  background: #f9ecea;
-  color: #6b2020;
-  border: 1px solid #dfb7b2;
+  background: var(--error-bg);
+  color: var(--error-fg);
+  border: 1px solid var(--error-border);
   border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 600;
@@ -325,9 +339,9 @@ select {
 }
 
 .exact-banner {
-  background: #e5efe9;
-  color: #214536;
-  border: 1px solid #b8d3c5;
+  background: var(--exact-bg);
+  color: var(--exact-fg);
+  border: 1px solid var(--exact-border);
   border-radius: 10px;
   padding: 5px 12px;
   font-size: 0.83rem;
@@ -340,8 +354,8 @@ select {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  background: #eef3f0;
-  border: 1px solid #c2d4ca;
+  background: var(--p2p-bg);
+  border: 1px solid var(--p2p-border);
   border-radius: 10px;
   padding: 7px 12px;
   font-size: 0.85rem;
@@ -357,6 +371,7 @@ select {
 
 /* Mancala Board Themes */
 .board-wrap {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(56px, 0.9fr) minmax(0, 6fr) minmax(56px, 0.9fr);
   gap: 10px;
@@ -366,6 +381,30 @@ select {
   box-shadow: 0 10px 26px rgba(44, 42, 38, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   user-select: none;
   touch-action: manipulation;
+}
+
+body[data-bg-dark="1"] .board-wrap {
+  filter: brightness(0.92) contrast(1.02);
+}
+
+.eval-bar {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(184, 107, 53, 0.88);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.eval-bar-fill {
+  height: 100%;
+  width: 50%;
+  background: #38574a;
+  transition: width 0.25s ease;
 }
 
 .board-wrap.theme-wood {
@@ -565,8 +604,8 @@ select {
   justify-content: center;
   gap: 10px;
   padding: 6px 10px;
-  background: #fbf2de;
-  border: 1px solid #e6cb93;
+  background: var(--pie-bg);
+  border: 1px solid var(--pie-border);
   border-radius: 12px;
 }
 
@@ -577,8 +616,8 @@ select {
   flex-wrap: wrap;
   gap: 8px 12px;
   padding: 10px 14px;
-  background: #fbf3e2;
-  border: 1px solid #d9be83;
+  background: var(--result-bg);
+  border: 1px solid var(--result-border);
   border-radius: var(--radius);
   box-shadow: 0 4px 12px rgba(44, 42, 38, 0.07);
 }
@@ -840,6 +879,61 @@ dialog::backdrop {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.bg-theme-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bg-swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.bg-swatch {
+  min-width: 32px;
+  width: 32px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+}
+
+.bg-swatch[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.bg-custom-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+#bgColorPicker {
+  width: 36px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.eval-basis-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
 }
 
 .full-input, .full-textarea {

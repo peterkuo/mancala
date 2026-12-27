@@ -196,7 +196,18 @@ const baseEn = {
   pastEmpty: 'No archived versions yet.',
   pastUnavailable: 'Archive unavailable offline.',
   licenseLabel: 'MIT License',
-  otherApps: 'View other apps by TaiOne ↗'
+  otherApps: 'View other apps by TaiOne ↗',
+  bgThemeLabel: 'Page background',
+  bgWarm: 'Warm ivory',
+  bgParchment: 'Parchment',
+  bgSage: 'Sage green',
+  bgSlate: 'Mist blue',
+  bgWalnut: 'Study dark wood',
+  bgCharcoal: 'Midnight charcoal',
+  bgCustom: 'Custom color',
+  evalBasisNote: 'Win% reflects opponent difficulty on Lv.1–5; Lv.6, two-player, and study use objective engine win%.',
+  resignConfirm: 'Tap again to resign',
+  evalBarLabel: 'South win rate {pct}%'
 };
 
 const overrides = {
@@ -904,6 +915,15 @@ const overrides = {
 const messages = { en: baseEn };
 for (const [code, patch] of Object.entries(overrides)) {
   messages[code] = { ...baseEn, ...patch };
+}
+
+const r163Extra = {
+  'zh-TW': { bgThemeLabel: '護眼背景配色', bgWarm: '暖米白', bgParchment: '護眼羊皮紙', bgSage: '護眼豆沙綠', bgSlate: '霧藍冷灰', bgWalnut: '書房深茶木', bgCharcoal: '深夜炭墨', bgCustom: '自訂顏色', evalBasisNote: '單人 Lv.1–5 評估勝率會依對手難度換算；Lv.6、雙人與打譜顯示客觀引擎勝率。', resignConfirm: '再按一次確認認輸', evalBarLabel: '南家勝率 {pct}%' },
+  'zh-CN': { bgThemeLabel: '护眼背景配色', bgWarm: '暖米白', bgParchment: '护眼羊皮纸', bgSage: '护眼豆沙绿', bgSlate: '雾蓝冷灰', bgWalnut: '书房深茶木', bgCharcoal: '深夜炭墨', bgCustom: '自定义颜色', evalBasisNote: '单人 Lv.1–5 评估胜率会按对手难度换算；Lv.6、双人与打谱显示客观引擎胜率。', resignConfirm: '再按一次确认认输', evalBarLabel: '南家胜率 {pct}%' },
+  ja: { bgThemeLabel: '背景テーマ', bgWarm: 'ウォームアイボリー', bgParchment: 'パーチメント', bgSage: 'セージグリーン', bgSlate: 'ミストブルー', bgWalnut: '書斎ダークウッド', bgCharcoal: 'ミッドナイト墨', bgCustom: 'カスタム色', evalBasisNote: 'Lv.1–5の勝率は相手の強さを反映し、Lv.6・対人・棋譜研究は客観評価です。', resignConfirm: 'もう一度押して投了', evalBarLabel: '南側の勝率 {pct}%' }
+};
+for (const [code, patch] of Object.entries(r163Extra)) {
+  if (messages[code]) Object.assign(messages[code], patch);
 }
 
 const languageNames = {

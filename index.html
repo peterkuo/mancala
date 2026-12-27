@@ -42,7 +42,7 @@
     <div class="brand-group">
       <h1 id="appTitle" data-text="title">Mancala</h1>
       <span id="modeBadge" class="badge" data-text="modeAi">vs AI</span>
-      <span class="ver" dir="ltr"><span id="version">v003</span> <span class="byline">by TaiOne</span></span>
+      <span class="ver" dir="ltr"><span id="version">v004</span> <span class="byline">by TaiOne</span></span>
     </div>
     <div class="top-controls">
       <select id="levelSelect" aria-label="AI Level">
@@ -91,6 +91,9 @@
       </div>
 
       <div id="boardWrap" class="board-wrap theme-wood" role="region" aria-label="Mancala Board">
+        <div id="evalBar" class="eval-bar" hidden aria-hidden="true">
+          <div id="evalBarFill" class="eval-bar-fill"></div>
+        </div>
         <!-- North Store (Left, index 13) -->
         <button type="button" id="pit-13" class="store north-store" data-pit="13" aria-label="North Store">
           <span class="pit-tag">N</span>
@@ -224,6 +227,77 @@
       </div>
     </aside>
   </main>
+
+  <!-- Help Dialog (first dialog per R111/R168) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="helpTitle">Guide & Rules</h2>
+      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body help-body">
+      <section class="dlg-section settings-section">
+        <h3 data-text="settingsTitle">Settings & Appearance</h3>
+        <div class="form-grid">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" aria-label="Language"></select>
+
+          <span class="settings-label" data-text="boardTheme">Board Theme</span>
+          <div class="theme-group" role="group" aria-label="Board Theme">
+            <button type="button" class="pill-btn theme-btn active" data-theme="wood" data-text="themeWood">Wood</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="sage" data-text="themeSage">Sage</button>
+            <button type="button" class="pill-btn theme-btn" data-theme="slate" data-text="themeSlate">Slate</button>
+          </div>
+
+          <span class="settings-label" data-text="sowAnim">Sowing Animation</span>
+          <div>
+            <button type="button" id="animToggleBtn" class="pill-btn" data-text="animOn">Anim: On</button>
+          </div>
+
+          <span class="settings-label" data-text="bgThemeLabel">Page background</span>
+          <div class="bg-theme-controls">
+            <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+              <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+            </div>
+            <label class="bg-custom-label">
+              <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom background">
+            </label>
+          </div>
+        </div>
+        <p class="eval-basis-note" data-text="evalBasisNote"></p>
+      </section>
+
+      <div id="helpRulesContent" class="help-rules"></div>
+      <p class="help-shortcuts" data-text="helpShortcuts">Shortcuts: 1–6 sow · ←/→ undo/forward · Esc close · ? help · Ctrl/⌘+S offline HTML</p>
+
+      <h3 data-text="installTitle">Install & Offline</h3>
+      <p data-text="installIos">iOS Safari: tap Share -> Add to Home Screen.</p>
+      <p data-text="installAndroid">Android Chrome: tap Menu -> Install app / Add to Home Screen.</p>
+
+      <!-- web:install -->
+      <button id="update" type="button" class="btn" hidden data-text="checkUpdate">Check & Install Update</button>
+      <p data-text="browserUpdates">Browser visits automatically check for updates when online.</p>
+      <p id="updateStatus" aria-live="polite"></p>
+      <a id="offline" class="btn inline-link" href="./offline.html" download="mancala.html" data-text="downloadOffline">Download Offline HTML</a>
+      <p data-text="downloadHelp">Save a standalone HTML file (Ctrl+S / Cmd+S) that works completely offline.</p>
+      <details id="versions">
+        <summary data-text="pastTitle">Past Versions</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint">Older standalone releases (on demand):</p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" class="btn" data-text="pastAll" hidden>Show all</button>
+      </details>
+      <!-- /web:install -->
+
+      <p class="legal-row"><a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a></p>
+      <p class="other-apps-row"><a id="otherAppsLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a></p>
+    </div>
+  </dialog>
 
   <!-- Mode & Rules Dialog -->
   <dialog id="modeDialog">
@@ -400,61 +474,6 @@
     </div>
     <div class="dialog-body">
       <p data-text="assistWaitBody">Waiting for opponent to approve computer assist change...</p>
-    </div>
-  </dialog>
-
-  <!-- Help Dialog -->
-  <dialog id="helpDialog" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="helpTitle">Guide & Rules</h2>
-      <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
-    </div>
-    <div class="dialog-body help-body">
-      <section class="dlg-section settings-section">
-        <h3 data-text="settingsTitle">Settings & Appearance</h3>
-        <div class="form-grid">
-          <label for="language" data-text="language">Language</label>
-          <select id="language" aria-label="Language"></select>
-
-          <span class="settings-label" data-text="boardTheme">Board Theme</span>
-          <div class="theme-group" role="group" aria-label="Board Theme">
-            <button type="button" class="pill-btn theme-btn active" data-theme="wood" data-text="themeWood">Wood</button>
-            <button type="button" class="pill-btn theme-btn" data-theme="sage" data-text="themeSage">Sage</button>
-            <button type="button" class="pill-btn theme-btn" data-theme="slate" data-text="themeSlate">Slate</button>
-          </div>
-
-          <span class="settings-label" data-text="sowAnim">Sowing Animation</span>
-          <div>
-            <button type="button" id="animToggleBtn" class="pill-btn" data-text="animOn">Anim: On</button>
-          </div>
-        </div>
-      </section>
-
-      <div id="helpRulesContent" class="help-rules"></div>
-      <p class="help-shortcuts" data-text="helpShortcuts">Shortcuts: 1–6 sow · ←/→ undo/forward · Esc close · ? help · Ctrl/⌘+S offline HTML</p>
-
-      <h3 data-text="installTitle">Install & Offline</h3>
-      <p data-text="installIos">iOS Safari: tap Share -> Add to Home Screen.</p>
-      <p data-text="installAndroid">Android Chrome: tap Menu -> Install app / Add to Home Screen.</p>
-
-      <!-- web:install -->
-      <button id="update" type="button" class="btn" hidden data-text="checkUpdate">Check & Install Update</button>
-      <p data-text="browserUpdates">Browser visits automatically check for updates when online.</p>
-      <p id="updateStatus" aria-live="polite"></p>
-      <a id="offline" class="btn inline-link" href="./offline.html" download="mancala.html" data-text="downloadOffline">Download Offline HTML</a>
-      <p data-text="downloadHelp">Save a standalone HTML file (Ctrl+S / Cmd+S) that works completely offline.</p>
-      <details id="versions">
-        <summary data-text="pastTitle">Past Versions</summary>
-        <div class="current-version"><span data-text="pastCurrent">Current</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-        <p data-text="pastHint">Older standalone releases (on demand):</p>
-        <p id="versionNotice" role="status" hidden></p>
-        <ul id="pastVersions"></ul>
-        <button id="allVersions" type="button" class="btn" data-text="pastAll" hidden>Show all</button>
-      </details>
-      <!-- /web:install -->
-
-      <p class="legal-row"><a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a></p>
-      <p class="other-apps-row"><a id="otherAppsLink" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a></p>
     </div>
   </dialog>
 
