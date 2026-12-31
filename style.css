@@ -1065,6 +1065,60 @@ dialog::backdrop {
   transform: translateY(0);
 }
 
+/* Desktop 2-column R107 full-bleed board layout */
+@media (min-width: 861px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 340px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 16px;
+    padding: 10px 14px;
+    align-items: stretch;
+  }
+  main.layout { display: contents; }
+  .board-stage {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .board-wrap {
+    width: 100%;
+    max-width: min(100%, 920px);
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    border-bottom: 0;
+  }
+  .top-controls { width: 100%; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; }
+  .side-panel {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1086,19 +1140,23 @@ dialog::backdrop {
   }
 
   .topbar {
-    gap: 6px 8px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    max-height: 52px;
   }
-
+  .brand-group { flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+  .brand-group .version-line, .brand-group small { display: none; }
   .top-controls {
     width: auto;
     margin-left: auto;
     justify-content: flex-end;
+    flex-shrink: 0;
   }
 
   #levelSelect {
-    flex: 1 1 0;
-    min-width: 112px;
-    max-width: 150px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 112px;
   }
 
   .status-strip {

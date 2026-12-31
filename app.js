@@ -687,7 +687,7 @@ var count = 0;
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = `move-chip ${p === E.SOUTH ? 'south' : 'north'}${activePly === i + 1 ? ' active' : ''}`;
-      chip.textContent = `${i + 1}. ${tok}`;
+      chip.textContent = `${i + 1}. ${tok}` + (next.lastMove.extraTurn ? ' · ' + t('extraTurn') : '');
       chip.onclick = () => {
         if (isAnimating) return;
         viewPly = (i + 1 === gameState.ply) ? null : i + 1;
@@ -1813,7 +1813,7 @@ var count = 0;
   });
 
   // Bootstrap
-  const otherAppsLink = $('otherAppsLink');
+  const otherAppsLink = $('moreApps');
   if (otherAppsLink) otherAppsLink.setAttribute('href', 'https://peterkuo.github.io/webApps/');
   const savedTheme = safeGetStorage(THEME_KEY);
   if (['wood', 'sage', 'slate'].includes(savedTheme)) boardTheme = savedTheme;
